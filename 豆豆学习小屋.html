@@ -1,0 +1,6631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>豆豆学习小屋</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  --bg: #fdf6ec;
+  --card: #ffffff;
+  --ink: #3d3226;
+  --ink-soft: #8a7b68;
+  --line: #ece0cc;
+  --accent: #ef9b4c;
+  --accent-soft: #fbe3c7;
+  --good: #4a9d7f;
+  --good-soft: #dff0e8;
+  --bad: #d96a5b;
+  --bad-soft: #fbe0dc;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.topbar h1 {
+  font-size: 20px;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.topbar .date { color: var(--ink-soft); font-size: 13px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+/* ---------- 宠物 ---------- */
+
+.pet-card { display: flex; gap: 18px; align-items: center; }
+
+.dog { width: 132px; flex: 0 0 132px; }
+.dog svg { display: block; width: 100%; height: auto; }
+
+.stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.stat-row .label { width: 54px; color: var(--ink-soft); flex: none; }
+.bar { flex: 1; height: 10px; border-radius: 6px; background: #f1e7d8; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+.bar.satiety i { background: var(--accent); }
+.bar.mood i { background: #e88fa8; }
+.bar.level i { background: #6ba3d6; }
+.stat-row .num { width: 34px; text-align: right; color: var(--ink-soft); flex: none; }
+
+.pet-name { font-weight: 600; margin: 0 0 6px; }
+.pet-line { margin: 10px 0 0; color: var(--ink-soft); font-size: 14px; min-height: 22px; }
+.badge-sick {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px;
+  background: var(--bad-soft); color: var(--bad); font-size: 12px; font-weight: 600;
+}
+
+/* ---------- 任务 ---------- */
+
+.section-title { font-size: 14px; color: var(--ink-soft); margin: 4px 0 10px; }
+
+.task {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 4px; border-bottom: 1px dashed var(--line);
+}
+.task:last-child { border-bottom: none; }
+.task .name { font-weight: 600; }
+.task .meta { font-size: 12px; color: var(--ink-soft); }
+.task .spacer { flex: 1; }
+
+.tag { font-size: 12px; padding: 2px 9px; border-radius: 10px; background: #f4ecdf; color: var(--ink-soft); }
+.tag.full { background: var(--good-soft); color: var(--good); }
+.tag.half { background: var(--accent-soft); color: #b4722a; }
+
+button {
+  font: inherit; cursor: pointer; border: none; border-radius: 12px;
+  padding: 9px 18px; background: var(--accent); color: #fff; font-weight: 600;
+  transition: filter 0.15s ease, transform 0.05s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.05); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { background: #e6dccb; color: #a99b88; cursor: not-allowed; }
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button.small { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+
+/* ---------- 答题 ---------- */
+
+.quiz-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--ink-soft); }
+.quiz-head .spacer { flex: 1; }
+.progress { height: 6px; background: #f1e7d8; border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+.stem { font-size: 22px; line-height: 1.5; margin: 0 0 20px; font-weight: 600; }
+
+.options { display: grid; gap: 10px; margin-bottom: 16px; }
+.option {
+  text-align: left; background: #fbf6ee; color: var(--ink); border: 1px solid var(--line);
+  padding: 13px 16px; font-weight: 500;
+}
+.option:hover { border-color: var(--accent); }
+.option.picked { border-color: var(--accent); background: var(--accent-soft); }
+.option.right { border-color: var(--good); background: var(--good-soft); }
+.option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+.answer-box { display: flex; gap: 10px; }
+.answer-box input {
+  flex: 1; font: inherit; font-size: 20px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink);
+}
+.answer-box input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+.feedback { margin-top: 16px; padding: 14px; border-radius: 14px; font-size: 15px; }
+.feedback.ok { background: var(--good-soft); }
+.feedback.no { background: var(--bad-soft); }
+.feedback h4 { margin: 0 0 6px; font-size: 15px; }
+.feedback p { margin: 4px 0; }
+.feedback .ai { margin-top: 10px; color: var(--ink); }
+.feedback .ai:empty { display: none; }
+
+.hint { margin: 10px 0 16px; padding: 12px 14px; border-radius: 12px; background: #fff8ec; border: 1px dashed var(--accent); color: #8a6a3f; font-size: 14px; }
+
+.nav-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line);
+}
+.nav-row .spacer { flex: 1; }
+
+.footer-actions { display: flex; gap: 10px; margin-top: 18px; }
+.footer-actions .spacer { flex: 1; }
+
+/* ---------- 结果 ---------- */
+
+.score { font-size: 40px; font-weight: 700; margin: 0; }
+.score small { font-size: 16px; color: var(--ink-soft); font-weight: 500; }
+.wrong-list { margin-top: 14px; }
+.wrong-item { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .q { font-weight: 600; }
+.wrong-item .a { font-size: 13px; color: var(--ink-soft); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 20px;
+  font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 560px) {
+  .pet-card { flex-direction: column; text-align: left; }
+  .dog { width: 108px; flex: none; }
+  .stem { font-size: 19px; }
+}
+
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="toast" id="toast"></div>
+  <script>
+// 纯规则层：判分、出题、结算、宠物数值。
+// 经典脚本（非 module），双击 index.html 也能跑，不依赖任何服务器。
+(function (global) {
+  'use strict';
+
+  const CONFIG = Object.freeze({
+    basicCount: 8,          // 基础题上限
+    minBasicCount: 5,       // 时间不够时也至少做这么多，否则正确率门槛太苛刻
+    advancedCount: 2,
+    sessionMinutes: 10,     // 一科大约做多久
+    basicGateRate: 0.8,
+    passRate: 0.7,
+    basicMinutes: 6,
+    advancedMinutes: 6,
+    reviewMinutes: 3,
+    bufferMinutes: 10,
+    subjectMinutes: 15,
+    dailyMinutes: 45,
+    sickAfterMisses: 3,
+    reward: {
+      full: { satiety: 25, mood: 15, exp: 30 },
+      half: { satiety: 12, mood: 6, exp: 15 },
+      none: { satiety: -15, mood: -10, exp: 0 },
+      advancedCorrectExp: 8,
+      repaySatiety: 10,
+      repayMood: 10,
+    },
+    stat: { min: 0, max: 100, start: 60, sickFloor: 10, levelStep: 100 },
+  });
+
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+  function todayKey(date) {
+    const d = date || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function createPet(name) {
+    return {
+      name: name || '豆豆',
+      satiety: CONFIG.stat.start,
+      mood: CONFIG.stat.start,
+      level: 1,
+      exp: 0,
+      status: 'ok',
+      missedStreak: 0,
+      settledDates: [],
+      lastSettled: todayKey(),
+    };
+  }
+
+  // ---------- 判分 ----------
+
+  function normalizeAnswer(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+      .normalize('NFKC')
+      .replace(/\s+/g, '')
+      .replace(/。$/, '')
+      .toLowerCase();
+  }
+
+  function toNumber(value) {
+    const cleaned = String(value === null || value === undefined ? '' : value)
+      .normalize('NFKC')
+      .replace(/\s+/g, '');
+    if (!cleaned) return NaN;
+    return Number(cleaned);
+  }
+
+  function canonicalAnswer(question) {
+    return String(question.answer);
+  }
+
+  function gradeQuestion(question, userAnswer) {
+    const raw = userAnswer === null || userAnswer === undefined ? '' : String(userAnswer);
+    if (!raw.trim()) return { correct: false, canonical: canonicalAnswer(question) };
+
+    const kind = question.type || 'fill';
+    let correct = false;
+
+    if (kind === 'choice') {
+      correct = normalizeAnswer(raw) === normalizeAnswer(question.answer);
+    } else if (kind === 'calc') {
+      const expected = Number(question.answer);
+      const got = toNumber(raw);
+      const tolerance =
+        question.tolerance !== undefined
+          ? question.tolerance
+          : Math.max(1e-6, Math.abs(expected) * 1e-4);
+      correct = isFinite(got) && isFinite(expected) && Math.abs(got - expected) <= tolerance;
+    } else {
+      const got = normalizeAnswer(raw);
+      const accepted = [question.answer].concat(question.accept || []).map(normalizeAnswer);
+      correct = accepted.indexOf(got) !== -1;
+    }
+
+    return { correct: correct, canonical: canonicalAnswer(question) };
+  }
+
+  // ---------- 出题 ----------
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function pickOrdered(pool, count, seed) {
+    const items = pool.slice();
+    const rand = mulberry32(hashString(String(seed)));
+    for (let i = items.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = items[i];
+      items[i] = items[j];
+      items[j] = tmp;
+    }
+    return items.slice(0, Math.min(count, items.length));
+  }
+
+  function buildQuota(questions, seed) {
+    return {
+      basic: pickOrdered(
+        questions.filter(function (q) { return q.level === 1; }),
+        CONFIG.basicCount,
+        seed + ':basic'
+      ),
+      advanced: pickOrdered(
+        questions.filter(function (q) { return q.level === 2; }),
+        CONFIG.advancedCount,
+        seed + ':advanced'
+      ),
+    };
+  }
+
+  function unitQuestions(unit) {
+    const out = [];
+    (unit.knowledgePoints || []).forEach(function (kp) {
+      (kp.questions || []).forEach(function (q) { out.push(q); });
+    });
+    return out;
+  }
+
+  function estimateSeconds(questions) {
+    let s = 0;
+    (questions || []).forEach(function (q) { s += q.estSec || 40; });
+    return s;
+  }
+
+  // 按天轮换单元，当天只从这一个单元抽题；按时间预算截取，目标一科约 10 分钟。
+  function buildDailyQuota(units, seed, dayIndex) {
+    const usable = (units || []).filter(function (u) {
+      return u && Array.isArray(u.knowledgePoints) && unitQuestions(u).length > 0;
+    });
+    if (!usable.length) return { basic: [], advanced: [], unit: null, estimatedSec: 0 };
+
+    const d = dayIndex || 0;
+    const index = ((d % usable.length) + usable.length) % usable.length;
+    const unit = usable[index];
+    const own = unitQuestions(unit);
+    const others = [];
+    usable.forEach(function (u, i) {
+      if (i !== index) others.push.apply(others, unitQuestions(u));
+    });
+
+    const level = function (qs, lv) {
+      return qs.filter(function (q) { return q.level === lv; });
+    };
+
+    const advanced = pickOrdered(level(own, 2), CONFIG.advancedCount, seed + ':advanced');
+    if (advanced.length < CONFIG.advancedCount) {
+      const taken = advanced.map(function (q) { return q.id; });
+      const extra = pickOrdered(
+        level(others, 2).filter(function (q) { return taken.indexOf(q.id) === -1; }),
+        CONFIG.advancedCount - advanced.length,
+        seed + ':advanced-x'
+      );
+      advanced.push.apply(advanced, extra);
+    }
+
+    const budget = CONFIG.sessionMinutes * 60;
+    const advancedSec = estimateSeconds(advanced);
+    const remaining = Math.max(120, budget - advancedSec);
+
+    // 本单元的题排在前面，不够再用别的单元补
+    const ordered = pickOrdered(level(own, 1), CONFIG.basicCount, seed + ':basic').concat(
+      pickOrdered(level(others, 1), CONFIG.basicCount * 2, seed + ':basic-x')
+    );
+
+    const basic = [];
+    let used = 0;
+    for (let i = 0; i < ordered.length; i += 1) {
+      if (basic.length >= CONFIG.basicCount) break;
+      const cost = ordered[i].estSec || 40;
+      if (basic.length >= CONFIG.minBasicCount && used + cost > remaining) break;
+      basic.push(ordered[i]);
+      used += cost;
+    }
+
+    return {
+      basic: basic,
+      advanced: advanced,
+      unit: unit,
+      estimatedSec: used + advancedSec,
+    };
+  }
+
+  // ---------- 单科结算 ----------
+
+  function gradeSet(questions, responses) {
+    let answered = 0;
+    let correct = 0;
+    questions.forEach(function (q) {
+      const raw = responses[q.id];
+      if (raw === undefined || raw === null || String(raw).trim() === '') return;
+      answered += 1;
+      if (gradeQuestion(q, raw).correct) correct += 1;
+    });
+    return {
+      total: questions.length,
+      answered: answered,
+      correct: correct,
+      rate: answered ? correct / answered : 0,
+    };
+  }
+
+  function evaluateSubject(opts) {
+    const basic = opts.basic || [];
+    const advanced = opts.advanced || [];
+    const responses = opts.responses || {};
+
+    const b = gradeSet(basic, responses);
+    const a = gradeSet(advanced, responses);
+    const total = b.total + a.total;
+    const answered = b.answered + a.answered;
+    const correct = b.correct + a.correct;
+    const rate = answered ? correct / answered : 0;
+    const basicDone = b.total > 0 && b.answered === b.total;
+    const advancedDone = a.total > 0 && a.answered === a.total;
+
+    let tier = 'none';
+    if (basicDone && rate >= CONFIG.passRate) {
+      tier = advancedDone ? 'full' : 'half';
+    }
+
+    return {
+      basic: b,
+      advanced: a,
+      total: total,
+      answered: answered,
+      correct: correct,
+      rate: rate,
+      basicRate: b.rate,
+      offerAdvanced: basicDone && b.rate >= CONFIG.basicGateRate,
+      tier: tier,
+    };
+  }
+
+  function settleDay(subjectResults) {
+    const tiers = Object.keys(subjectResults).map(function (k) {
+      return subjectResults[k].tier;
+    });
+    if (!tiers.length) return 'none';
+    const allFull = tiers.every(function (t) { return t === 'full'; });
+    if (allFull) return 'full';
+    const anyDone = tiers.some(function (t) { return t !== 'none'; });
+    return anyDone ? 'half' : 'none';
+  }
+
+  // ---------- 宠物数值 ----------
+
+  function applySettlement(pet, opts) {
+    const o = opts || {};
+    const tier = o.tier || 'none';
+    const advancedCorrect = o.advancedCorrect || 0;
+    const date = o.date || todayKey();
+
+    if (pet.settledDates.indexOf(date) !== -1) {
+      return { pet: pet, applied: false, tier: null };
+    }
+
+    const reward = CONFIG.reward;
+    const stat = CONFIG.stat;
+    const delta = reward[tier] || reward.none;
+
+    let satiety = pet.satiety + delta.satiety;
+    let mood = pet.mood + delta.mood;
+    const exp =
+      pet.exp + delta.exp + (tier === 'none' ? 0 : advancedCorrect * reward.advancedCorrectExp);
+    const missedStreak = tier === 'none' ? pet.missedStreak + 1 : 0;
+
+    satiety = clamp(satiety, stat.min, stat.max);
+    mood = clamp(mood, stat.min, stat.max);
+
+    let status = pet.status;
+    if (missedStreak >= CONFIG.sickAfterMisses) {
+      // 掉到最低就停住：狗只「生病」，不会饿死归零
+      satiety = stat.sickFloor;
+      status = 'sick';
+    } else if (status === 'sick' && satiety > stat.sickFloor * 2) {
+      status = 'ok';
+    }
+
+    const level = 1 + Math.floor(exp / stat.levelStep);
+
+    const next = {
+      name: pet.name,
+      satiety: satiety,
+      mood: mood,
+      exp: exp,
+      level: level,
+      status: status,
+      missedStreak: missedStreak,
+      settledDates: pet.settledDates.concat([date]),
+      lastSettled: date,
+    };
+    return { pet: next, applied: true, tier: tier };
+  }
+
+  function repayDebt(pet, subjectCount) {
+    const reward = CONFIG.reward;
+    const stat = CONFIG.stat;
+    const n = Math.max(0, subjectCount === undefined ? 1 : subjectCount);
+    const satiety = clamp(pet.satiety + reward.repaySatiety * n, stat.min, stat.max);
+    const mood = clamp(pet.mood + reward.repayMood * n, stat.min, stat.max);
+    const missedStreak = Math.max(0, pet.missedStreak - n);
+    const status = pet.status === 'sick' && satiety > stat.sickFloor * 2 ? 'ok' : pet.status;
+    const next = Object.assign({}, pet, {
+      satiety: satiety,
+      mood: mood,
+      missedStreak: missedStreak,
+      status: status,
+    });
+    return next;
+  }
+
+  function applyMissedDays(pet, today, maxDays) {
+    const end = today || todayKey();
+    const cap = maxDays || 7;
+    if (!pet.lastSettled) return pet;
+
+    const cursor = new Date(pet.lastSettled + 'T00:00:00');
+    const stop = new Date(end + 'T00:00:00');
+    if (isNaN(cursor.getTime()) || isNaN(stop.getTime())) return pet;
+
+    let out = pet;
+    let stepped = 0;
+    cursor.setDate(cursor.getDate() + 1);
+    while (cursor < stop && stepped < cap) {
+      out = applySettlement(out, { tier: 'none', date: todayKey(cursor) }).pet;
+      cursor.setDate(cursor.getDate() + 1);
+      stepped += 1;
+    }
+    return out;
+  }
+
+  global.Rules = {
+    CONFIG: CONFIG,
+    todayKey: todayKey,
+    createPet: createPet,
+    normalizeAnswer: normalizeAnswer,
+    gradeQuestion: gradeQuestion,
+    pickOrdered: pickOrdered,
+    buildQuota: buildQuota,
+    buildDailyQuota: buildDailyQuota,
+    unitQuestions: unitQuestions,
+    evaluateSubject: evaluateSubject,
+    settleDay: settleDay,
+    applySettlement: applySettlement,
+    repayDebt: repayDebt,
+    applyMissedDays: applyMissedDays,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+window.DATA = window.DATA || {};
+window.DATA.math = {
+  "subject": "math",
+  "subjectName": "数学",
+  "textbook": "苏教版",
+  "grade": "六年级",
+  "term": "上册",
+  "note": "按苏教版六年级上册编排，7 个单元、共 165 题，按知识点分组，每单元 21~26 题（基础 15~20 + 提高 6）。单元名请与课本目录核对。",
+  "units": [
+    {
+      "id": "m6a-u1",
+      "title": "长方体和正方体",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u1-k1",
+          "name": "长方体和正方体的特征",
+          "questions": [
+            {
+              "id": "m6a-u1-q01",
+              "type": "choice",
+              "level": 1,
+              "stem": "长方体有多少条棱？",
+              "options": [
+                "A. 6 条",
+                "B. 8 条",
+                "C. 12 条",
+                "D. 24 条"
+              ],
+              "answer": "C",
+              "explain": "长方体有 6 个面、12 条棱、8 个顶点。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u1-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "正方体有（ ）个面。",
+              "answer": "6",
+              "accept": [
+                "六"
+              ],
+              "explain": "上下、前后、左右各一个面，共 6 个。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u1-q03",
+              "type": "choice",
+              "level": 1,
+              "stem": "下面哪个物体最接近正方体？",
+              "options": [
+                "A. 电冰箱",
+                "B. 魔方",
+                "C. 牙膏盒",
+                "D. 铅笔"
+              ],
+              "answer": "B",
+              "explain": "魔方六个面都是相同的正方形，是正方体。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k2",
+          "name": "棱长总和",
+          "questions": [
+            {
+              "id": "m6a-u1-q04",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 6 厘米、宽 4 厘米、高 2 厘米的长方体，棱长总和是多少厘米？",
+              "answer": 48,
+              "explain": "(6+4+2)×4 = 12×4 = 48 厘米。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u1-q05",
+              "type": "calc",
+              "level": 1,
+              "stem": "一个正方体的棱长总和是 36 厘米，它的棱长是多少厘米？",
+              "answer": 3,
+              "explain": "正方体 12 条棱都相等，36÷12 = 3 厘米。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k3",
+          "name": "表面积",
+          "questions": [
+            {
+              "id": "m6a-u1-q06",
+              "type": "calc",
+              "level": 1,
+              "stem": "棱长 3 厘米的正方体，表面积是多少平方厘米？",
+              "answer": 54,
+              "explain": "3×3=9，9×6=54。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u1-q07",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 5 厘米、宽 4 厘米、高 2 厘米的长方体，表面积是多少平方厘米？",
+              "answer": 76,
+              "explain": "5×4=20、5×2=10、4×2=8，和 38，再乘 2 得 76。",
+              "estSec": 50
+            },
+            {
+              "id": "m6a-u1-q08",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 4 分米、宽 3 分米、高 2 分米的长方体，表面积是多少平方分米？",
+              "answer": 52,
+              "explain": "4×3=12、4×2=8、3×2=6，和 26，乘 2 得 52。",
+              "estSec": 50
+            },
+            {
+              "id": "m6a-u1-q09",
+              "type": "calc",
+              "level": 1,
+              "stem": "棱长 6 厘米的正方体，表面积是多少平方厘米？",
+              "answer": 216,
+              "explain": "6×6=36，36×6=216。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k4",
+          "name": "体积",
+          "questions": [
+            {
+              "id": "m6a-u1-q10",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 5 厘米、宽 4 厘米、高 2 厘米的长方体，体积是多少立方厘米？",
+              "answer": 40,
+              "explain": "5×4×2 = 40 立方厘米。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u1-q11",
+              "type": "calc",
+              "level": 1,
+              "stem": "棱长 2 分米的正方体，体积是多少立方分米？",
+              "answer": 8,
+              "explain": "2×2×2 = 8 立方分米。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u1-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "棱长 5 厘米的正方体，体积是多少立方厘米？",
+              "answer": 125,
+              "explain": "5×5×5 = 125 立方厘米。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u1-q13",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 6 厘米、宽 5 厘米、高 4 厘米的长方体，体积是多少立方厘米？",
+              "answer": 120,
+              "explain": "6×5×4 = 120 立方厘米。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k5",
+          "name": "体积、容积单位换算",
+          "questions": [
+            {
+              "id": "m6a-u1-q14",
+              "type": "fill",
+              "level": 1,
+              "stem": "1 立方分米 =（ ）立方厘米",
+              "answer": "1000",
+              "accept": [
+                "一千"
+              ],
+              "explain": "相邻两个体积单位之间的进率是 1000。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u1-q15",
+              "type": "fill",
+              "level": 1,
+              "stem": "1 升 =（ ）毫升",
+              "answer": "1000",
+              "accept": [
+                "一千"
+              ],
+              "explain": "1 升 = 1 立方分米 = 1000 毫升。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u1-q16",
+              "type": "fill",
+              "level": 1,
+              "stem": "1 平方米 =（ ）平方分米",
+              "answer": "100",
+              "accept": [
+                "一百"
+              ],
+              "explain": "面积单位相邻进率是 100。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k6",
+          "name": "表面积、体积的实际应用",
+          "questions": [
+            {
+              "id": "m6a-u1-q17",
+              "type": "calc",
+              "level": 1,
+              "stem": "做一个无盖的长方体铁皮水箱，长 5 分米、宽 4 分米、高 3 分米，至少需要多少平方分米铁皮？",
+              "answer": 74,
+              "explain": "无盖算 5 个面：底 5×4=20，前后 5×3×2=30，左右 4×3×2=24，共 74。",
+              "estSec": 70
+            },
+            {
+              "id": "m6a-u1-q18",
+              "type": "calc",
+              "level": 1,
+              "stem": "给棱长 4 厘米的正方体包装盒四周贴一圈商标纸（只贴 4 个侧面），贴多少平方厘米？",
+              "answer": 64,
+              "explain": "一个侧面 4×4=16，4 个侧面 16×4=64。",
+              "estSec": 55
+            },
+            {
+              "id": "m6a-u1-q19",
+              "type": "choice",
+              "level": 1,
+              "stem": "做一根长方体通风管要用多少铁皮，要算几个面？",
+              "options": [
+                "A. 6 个面",
+                "B. 5 个面",
+                "C. 4 个侧面",
+                "D. 2 个底面"
+              ],
+              "answer": "C",
+              "explain": "通风管两端是空的，只算 4 个侧面。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u1-k7",
+          "name": "综合与逆向思考",
+          "questions": [
+            {
+              "id": "m6a-u1-a01",
+              "type": "calc",
+              "level": 2,
+              "stem": "一个长方体的棱长总和是 48 厘米，长 5 厘米、宽 4 厘米，高是多少厘米？",
+              "answer": 3,
+              "explain": "48÷4 = 12 是长+宽+高，12−5−4 = 3 厘米。",
+              "hint": "12 条棱分成 4 组，每组是「长+宽+高」。",
+              "estSec": 90
+            },
+            {
+              "id": "m6a-u1-a02",
+              "type": "calc",
+              "level": 2,
+              "stem": "一个正方体的表面积是 96 平方厘米，它的体积是多少立方厘米？",
+              "answer": 64,
+              "explain": "96÷6=16，棱长是 4，体积 4×4×4=64。",
+              "hint": "先用一个面的面积反推棱长。",
+              "estSec": 100
+            },
+            {
+              "id": "m6a-u1-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "把一个长 8 厘米、宽 6 厘米、高 4 厘米的长方体木块，切成棱长 2 厘米的小正方体，可以切成多少个？",
+              "answer": 24,
+              "explain": "8÷2=4、6÷2=3、4÷2=2，4×3×2=24 个。",
+              "hint": "三个方向各能切几个，再相乘。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u1-a04",
+              "type": "calc",
+              "level": 2,
+              "stem": "把一根长 2 米的长方体木料横截成 3 段，表面积一共增加 0.8 平方米。这根木料原来的体积是多少立方米？",
+              "answer": 0.4,
+              "tolerance": 0.005,
+              "explain": "截 3 段增加 4 个截面，每个 0.2 平方米，体积 0.2×2 = 0.4 立方米。",
+              "hint": "截成 3 段要锯 2 次，增加的是 4 个面。",
+              "estSec": 130
+            },
+            {
+              "id": "m6a-u1-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "一个长方体玻璃缸，长 6 分米、宽 5 分米，放入一块石头（完全浸没）后水面上升了 0.5 分米，石头的体积是多少立方分米？",
+              "answer": 15,
+              "explain": "石头体积等于上升那部分水的体积：6×5×0.5 = 15 立方分米。",
+              "hint": "上升的水柱体积就是石头的体积。",
+              "estSec": 100
+            },
+            {
+              "id": "m6a-u1-a06",
+              "type": "calc",
+              "level": 2,
+              "stem": "正方体的棱长扩大到原来的 2 倍，表面积扩大到原来的多少倍？",
+              "answer": 4,
+              "explain": "棱长乘 2，每个面的面积乘 4，表面积也乘 4。",
+              "hint": "拿棱长 1 和棱长 2 各算一次试试。",
+              "estSec": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u2",
+      "title": "分数乘法",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u2-k1",
+          "name": "分数乘整数",
+          "questions": [
+            {
+              "id": "m6a-u2-q01",
+              "type": "calc",
+              "level": 1,
+              "stem": "3/4 × 8 = ？",
+              "answer": 6,
+              "explain": "8÷4=2，3×2=6。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u2-q02",
+              "type": "calc",
+              "level": 1,
+              "stem": "5/6 × 12 = ？",
+              "answer": 10,
+              "explain": "12÷6=2，5×2=10。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u2-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/7 × 21 = ？",
+              "answer": "6",
+              "explain": "21÷7=3，2×3=6。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k2",
+          "name": "分数乘分数",
+          "questions": [
+            {
+              "id": "m6a-u2-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/5 × 3/4 = ？",
+              "answer": "3/10",
+              "accept": [
+                "0.3"
+              ],
+              "explain": "分子乘分子、分母乘分母得 6/20，约分成 3/10。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u2-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/3 × 3/5 = ？",
+              "answer": "2/5",
+              "accept": [
+                "0.4"
+              ],
+              "explain": "先约掉 3，得 2/5。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u2-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/3 × 1/3 = ？",
+              "answer": "1/9",
+              "explain": "1×1=1，3×3=9。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u2-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/8 × 4 = ？",
+              "answer": "3/2",
+              "accept": [
+                "1.5"
+              ],
+              "explain": "8÷4=2，得 3/2。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k3",
+          "name": "倒数",
+          "questions": [
+            {
+              "id": "m6a-u2-q08",
+              "type": "calc",
+              "level": 1,
+              "stem": "1/2 的倒数是多少？",
+              "answer": 2,
+              "explain": "分子分母交换位置就是 2。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u2-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "7 的倒数是（ ）。",
+              "answer": "1/7",
+              "explain": "7 = 7/1，交换后是 1/7。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u2-q10",
+              "type": "choice",
+              "level": 1,
+              "stem": "3/4 的倒数是：",
+              "options": [
+                "A. 4/3",
+                "B. 3/4",
+                "C. 1/4",
+                "D. 7/4"
+              ],
+              "answer": "A",
+              "explain": "分子分母调换位置，得 4/3。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k4",
+          "name": "乘法运算律与简便计算",
+          "questions": [
+            {
+              "id": "m6a-u2-q11",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/7 × 5 + 4/7 × 5 = ？",
+              "answer": "5",
+              "explain": "提公因数：(3/7+4/7)×5 = 1×5 = 5。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u2-q12",
+              "type": "fill",
+              "level": 1,
+              "stem": "5/9 × 8 × 9/5 = ？",
+              "answer": "8",
+              "explain": "5/9 和 9/5 互为倒数相乘得 1，结果是 8。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u2-q13",
+              "type": "fill",
+              "level": 1,
+              "stem": "7/8 × 4/5 + 1/8 × 4/5 = ？",
+              "answer": "4/5",
+              "accept": [
+                "0.8"
+              ],
+              "explain": "(7/8+1/8)×4/5 = 1×4/5 = 4/5。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k5",
+          "name": "求一个数的几分之几",
+          "questions": [
+            {
+              "id": "m6a-u2-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "8 米的 1/4 是多少米？",
+              "answer": 2,
+              "explain": "8 × 1/4 = 2 米。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u2-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "20 千克的 3/5 是多少千克？",
+              "answer": 12,
+              "explain": "20 × 3/5 = 12 千克。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u2-q16",
+              "type": "calc",
+              "level": 1,
+              "stem": "一根 6 米长的钢管，第一次用去全长的 1/3，还剩多少米？",
+              "answer": 4,
+              "explain": "用去 2 米，剩 4 米；也可以 6×(1−1/3)=4。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k6",
+          "name": "两步实际问题",
+          "questions": [
+            {
+              "id": "m6a-u2-q17",
+              "type": "calc",
+              "level": 1,
+              "stem": "某班男生 24 人，女生人数是男生的 7/8，全班共有多少人？",
+              "answer": 45,
+              "explain": "女生 24×7/8=21，全班 24+21=45。",
+              "estSec": 70
+            },
+            {
+              "id": "m6a-u2-q18",
+              "type": "calc",
+              "level": 1,
+              "stem": "甲数是 24，乙数是甲数的 5/6，丙数是乙数的 3/4，丙数是多少？",
+              "answer": 15,
+              "explain": "乙 24×5/6=20，丙 20×3/4=15。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u2-q19",
+              "type": "calc",
+              "level": 1,
+              "stem": "一本书 120 页，第一天看了全书的 1/4，第二天看了余下的 1/3，第二天看了多少页？",
+              "answer": 30,
+              "explain": "第一天后剩 90 页，第二天看 90×1/3=30 页。",
+              "estSec": 85
+            }
+          ]
+        },
+        {
+          "id": "m6a-u2-k7",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "m6a-u2-a01",
+              "type": "calc",
+              "level": 2,
+              "stem": "一根 6 米长的钢管，第一次用去全长的 1/3，第二次用去 1/4 米，还剩多少米？",
+              "answer": 3.75,
+              "tolerance": 0.05,
+              "explain": "第一次 2 米，第二次只 0.25 米，6−2−0.25=3.75 米。",
+              "hint": "「1/3」占全长，「1/4 米」是具体长度。",
+              "estSec": 120
+            },
+            {
+              "id": "m6a-u2-a02",
+              "type": "calc",
+              "level": 2,
+              "stem": "一根绳子第一次用去全长的 1/2，第二次用去余下的 1/2，最后还剩 3 米，这根绳子原来长多少米？",
+              "answer": 12,
+              "explain": "第一次后剩一半，第二次后剩四分之一，全长 3÷1/4 = 12 米。",
+              "hint": "两次各去掉一半，最后剩下全长的几分之几？",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u2-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "某数的 3/4 是 18，这个数的 5/6 是多少？",
+              "answer": 20,
+              "explain": "这个数是 18÷3/4=24，24×5/6=20。",
+              "hint": "先把这个数求出来。",
+              "estSec": 95
+            },
+            {
+              "id": "m6a-u2-a04",
+              "type": "calc",
+              "level": 2,
+              "stem": "一件商品原价 200 元，先降价 1/10，再在降价后的基础上涨价 1/10，现价是多少元？",
+              "answer": 198,
+              "explain": "200×9/10=180，180×11/10=198 元。",
+              "hint": "涨价时的 1/10 是按 180 元算的。",
+              "estSec": 120
+            },
+            {
+              "id": "m6a-u2-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "甲数比乙数多 1/4，乙数是 20，甲数是多少？",
+              "answer": 25,
+              "explain": "甲 = 20×(1+1/4) = 20×5/4 = 25。",
+              "hint": "「比乙数多 1/4」是把乙数看作单位 1。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u2-a06",
+              "type": "fill",
+              "level": 2,
+              "stem": "2/3 × 9/4 = ？（写最简分数）",
+              "answer": "3/2",
+              "accept": [
+                "1.5"
+              ],
+              "explain": "先约分：2 和 4 约、3 和 9 约，得 3/2。",
+              "hint": "先把能约的约掉再乘。",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u3",
+      "title": "分数除法",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u3-k1",
+          "name": "分数除以整数",
+          "questions": [
+            {
+              "id": "m6a-u3-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/4 ÷ 3 = ？",
+              "answer": "1/4",
+              "accept": [
+                "0.25"
+              ],
+              "explain": "3/4 × 1/3 = 1/4。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u3-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "4/5 ÷ 2 = ？",
+              "answer": "2/5",
+              "accept": [
+                "0.4"
+              ],
+              "explain": "4/5 × 1/2 = 2/5。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u3-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "5/6 ÷ 5 = ？",
+              "answer": "1/6",
+              "explain": "5/6 × 1/5 = 1/6。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u3-k2",
+          "name": "整数除以分数",
+          "questions": [
+            {
+              "id": "m6a-u3-q04",
+              "type": "calc",
+              "level": 1,
+              "stem": "6 ÷ 2/3 = ？",
+              "answer": 9,
+              "explain": "6 × 3/2 = 9。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u3-q05",
+              "type": "calc",
+              "level": 1,
+              "stem": "8 ÷ 4/5 = ？",
+              "answer": 10,
+              "explain": "8 × 5/4 = 10。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u3-q06",
+              "type": "calc",
+              "level": 1,
+              "stem": "9 ÷ 3/4 = ？",
+              "answer": 12,
+              "explain": "9 × 4/3 = 12。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u3-k3",
+          "name": "分数除以分数",
+          "questions": [
+            {
+              "id": "m6a-u3-q07",
+              "type": "calc",
+              "level": 1,
+              "stem": "1/2 ÷ 1/4 = ？",
+              "answer": 2,
+              "explain": "1/2 × 4 = 2。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u3-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/3 ÷ 4/9 = ？",
+              "answer": "3/2",
+              "accept": [
+                "1.5"
+              ],
+              "explain": "2/3 × 9/4 = 18/12 = 3/2。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u3-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/7 ÷ 6 = ？",
+              "answer": "1/14",
+              "explain": "3/7 × 1/6 = 3/42 = 1/14。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u3-k4",
+          "name": "已知部分求整体",
+          "questions": [
+            {
+              "id": "m6a-u3-q10",
+              "type": "calc",
+              "level": 1,
+              "stem": "一个数的 2/3 是 12，这个数是多少？",
+              "answer": 18,
+              "explain": "12 ÷ 2/3 = 18。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u3-q11",
+              "type": "calc",
+              "level": 1,
+              "stem": "12 米是某个数的 3/4，这个数是多少米？",
+              "answer": 16,
+              "explain": "12 ÷ 3/4 = 16 米。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u3-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "一个数的 3/5 是 30，这个数是多少？",
+              "answer": 50,
+              "explain": "30 ÷ 3/5 = 50。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u3-q13",
+              "type": "fill",
+              "level": 1,
+              "stem": "1 ÷ 5/8 = ？",
+              "answer": "8/5",
+              "accept": [
+                "1.6"
+              ],
+              "explain": "1 除以一个分数，结果就是它的倒数。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u3-k5",
+          "name": "两步实际问题",
+          "questions": [
+            {
+              "id": "m6a-u3-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "一根绳子剪去它的 2/5 后还剩 9 米，这根绳子原来长多少米？",
+              "answer": 15,
+              "explain": "剩下的占 1−2/5=3/5，9÷3/5=15 米。",
+              "estSec": 85
+            },
+            {
+              "id": "m6a-u3-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "一批货物，第一天运走总数的 1/4，第二天运走总数的 1/3，还剩 25 吨，这批货物共有多少吨？",
+              "answer": 60,
+              "explain": "还剩 5/12，25÷5/12 = 60 吨。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u3-q16",
+              "type": "calc",
+              "level": 1,
+              "stem": "甲数的 3/4 等于乙数的 2/5，甲数是 24，乙数是多少？",
+              "answer": 45,
+              "explain": "24×3/4=18，18÷2/5 = 45。",
+              "estSec": 100
+            },
+            {
+              "id": "m6a-u3-q17",
+              "type": "calc",
+              "level": 1,
+              "stem": "一个数的 1/3 比它的 1/4 多 5，这个数是多少？",
+              "answer": 60,
+              "explain": "1/3−1/4=1/12，这个数的 1/12 是 5，所以是 60。",
+              "estSec": 105
+            }
+          ]
+        },
+        {
+          "id": "m6a-u3-k6",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "m6a-u3-a01",
+              "type": "calc",
+              "level": 2,
+              "stem": "修一条路，第一天修了全长的 1/4，第二天修了余下的 1/3，最后还剩 600 米，这条路全长多少米？",
+              "answer": 1200,
+              "explain": "第一天后剩 3/4，第二天又修掉全长的 1/4，共修一半，剩 1/2 是 600 米，全长 1200 米。",
+              "hint": "把第二天修的换算成占全长的几分之几。",
+              "estSec": 140
+            },
+            {
+              "id": "m6a-u3-a02",
+              "type": "calc",
+              "level": 2,
+              "stem": "甲、乙两数的和是 60，甲数是乙数的 2/3，甲数是多少？",
+              "answer": 24,
+              "explain": "乙数看作 1，甲是 2/3，和是 5/3，乙 60÷5/3=36，甲 24。",
+              "hint": "把乙数看作单位 1，和就是 1+2/3。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u3-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "某数的 1/2 比它的 1/5 多 12，这个数是多少？",
+              "answer": 40,
+              "explain": "1/2−1/5=3/10，这个数的 3/10 是 12，所以是 40。",
+              "hint": "先求两个分数相差几分之几。",
+              "estSec": 105
+            },
+            {
+              "id": "m6a-u3-a04",
+              "type": "calc",
+              "level": 2,
+              "stem": "一桶油用去 2/5 后还剩 18 千克，用去了多少千克？",
+              "answer": 12,
+              "explain": "18 千克占 3/5，整桶 30 千克，用去 30×2/5 = 12 千克。",
+              "hint": "问的是「用去多少」，不是整桶多少。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u3-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "男生人数比女生多 1/5，女生有 20 人，男生有多少人？",
+              "answer": 24,
+              "explain": "20×(1+1/5) = 24 人。",
+              "hint": "把女生看作单位 1。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u3-a06",
+              "type": "calc",
+              "level": 2,
+              "stem": "一件商品降价 1/5 后是 80 元，原价是多少元？",
+              "answer": 100,
+              "explain": "80 元占原价的 4/5，80÷4/5 = 100 元。",
+              "hint": "现价占原价的几分之几？",
+              "estSec": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u4",
+      "title": "解决问题的策略",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u4-k1",
+          "name": "鸡兔同笼",
+          "questions": [
+            {
+              "id": "m6a-u4-q01",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 10 只，一共 28 条腿，兔有多少只？",
+              "answer": 4,
+              "explain": "假设全是鸡 20 条腿，差 8 条，8÷2=4 只兔。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u4-q02",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 8 只，一共 22 条腿，鸡有多少只？",
+              "answer": 5,
+              "explain": "假设全是鸡 16 条腿，多 6 条，6÷2=3 只兔，鸡 5 只。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u4-q03",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 20 只，一共 56 条腿，兔有多少只？",
+              "answer": 8,
+              "explain": "假设全是鸡 40 条腿，多 16 条，16÷2=8 只兔。",
+              "estSec": 75
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k2",
+          "name": "钱币问题",
+          "questions": [
+            {
+              "id": "m6a-u4-q04",
+              "type": "calc",
+              "level": 1,
+              "stem": "5 元和 10 元的人民币共 10 张，一共 70 元，10 元的有多少张？",
+              "answer": 4,
+              "explain": "假设全是 5 元是 50 元，差 20 元，20÷5=4 张。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u4-q05",
+              "type": "calc",
+              "level": 1,
+              "stem": "2 元和 5 元的邮票共 12 张，一共 45 元，5 元的有多少张？",
+              "answer": 7,
+              "explain": "假设全是 2 元是 24 元，差 21 元，21÷3=7 张。",
+              "estSec": 85
+            },
+            {
+              "id": "m6a-u4-q06",
+              "type": "calc",
+              "level": 1,
+              "stem": "5 角和 1 元的硬币共 12 枚，一共 9 元，1 元的有多少枚？",
+              "answer": 6,
+              "explain": "假设全是 5 角是 6 元，差 3 元，3÷0.5=6 枚。",
+              "estSec": 90
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k3",
+          "name": "车船与轮子问题",
+          "questions": [
+            {
+              "id": "m6a-u4-q07",
+              "type": "calc",
+              "level": 1,
+              "stem": "大船坐 6 人，小船坐 4 人，一共 8 只船正好坐 38 人，大船有多少只？",
+              "answer": 3,
+              "explain": "假设全是小船 32 人，差 6 人，6÷2=3 只。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u4-q08",
+              "type": "calc",
+              "level": 1,
+              "stem": "自行车和三轮车共 10 辆，一共 26 个轮子，三轮车有多少辆？",
+              "answer": 6,
+              "explain": "假设全是自行车 20 个轮子，多 6 个，6÷1=6 辆。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u4-q09",
+              "type": "calc",
+              "level": 1,
+              "stem": "停车场有小汽车和摩托车共 24 辆，一共 76 个轮子，小汽车有多少辆？",
+              "answer": 14,
+              "explain": "假设全是摩托车 48 个轮子，差 28 个，28÷2=14 辆。",
+              "estSec": 85
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k4",
+          "name": "装箱与装袋",
+          "questions": [
+            {
+              "id": "m6a-u4-q10",
+              "type": "calc",
+              "level": 1,
+              "stem": "大盒每盒装 12 个，小盒每盒装 8 个，一共 10 盒正好装 96 个，大盒有多少个？",
+              "answer": 4,
+              "explain": "假设全是小盒 80 个，差 16 个，16÷4=4 个。",
+              "estSec": 90
+            },
+            {
+              "id": "m6a-u4-q11",
+              "type": "calc",
+              "level": 1,
+              "stem": "大箱每箱装 20 件，小箱每箱装 12 件，一共 8 箱装了 128 件，大箱有多少个？",
+              "answer": 4,
+              "explain": "假设全是小箱 96 件，差 32 件，32÷8=4 个。",
+              "estSec": 90
+            },
+            {
+              "id": "m6a-u4-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "大袋装 50 千克，小袋装 30 千克，一共 10 袋装了 420 千克，大袋有多少袋？",
+              "answer": 6,
+              "explain": "假设全是小袋 300 千克，差 120 千克，120÷20=6 袋。",
+              "estSec": 90
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k5",
+          "name": "替换与单价问题",
+          "questions": [
+            {
+              "id": "m6a-u4-q13",
+              "type": "calc",
+              "level": 1,
+              "stem": "买 3 支笔和 2 本本子一共 19 元，每支笔 5 元，每本本子多少元？",
+              "answer": 2,
+              "explain": "3 支笔 15 元，剩 4 元是 2 本本子的钱，每本 2 元。",
+              "estSec": 60
+            },
+            {
+              "id": "m6a-u4-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "4 个篮球和 3 个足球一共 300 元，每个篮球 45 元，每个足球多少元？",
+              "answer": 40,
+              "explain": "4 个篮球 180 元，剩 120 元是 3 个足球的，每个 40 元。",
+              "estSec": 65
+            },
+            {
+              "id": "m6a-u4-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "买 5 本练习本和 3 支笔一共 25 元，每本练习本 2 元，每支笔多少元？",
+              "answer": 5,
+              "explain": "5 本 10 元，剩 15 元是 3 支笔的，每支 5 元。",
+              "estSec": 65
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k6",
+          "name": "变式：已知差或倍数",
+          "questions": [
+            {
+              "id": "m6a-u4-q16",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡兔同笼，鸡比兔多 3 只，一共 24 条腿，兔有多少只？",
+              "answer": 3,
+              "explain": "兔 r 只，鸡 r+3 只，4r+2(r+3)=24，解得 r=3。",
+              "estSec": 100
+            },
+            {
+              "id": "m6a-u4-q17",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 20 只，鸡的腿比兔的腿多 4 条，兔有多少只？",
+              "answer": 6,
+              "explain": "2(20−r)−4r = 4，解得 r=6。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u4-q18",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 25 只，兔的腿比鸡的腿多 10 条，兔有多少只？",
+              "answer": 10,
+              "explain": "4r−2(25−r)=10，6r=60，r=10。",
+              "estSec": 110
+            }
+          ]
+        },
+        {
+          "id": "m6a-u4-k7",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "m6a-u4-a01",
+              "type": "calc",
+              "level": 2,
+              "stem": "甲仓存粮是乙仓的 3 倍，从甲仓运 30 吨给乙仓后两仓存粮相等，乙仓原来有多少吨？",
+              "answer": 30,
+              "explain": "3乙−30 = 乙+30，2乙=60，乙=30 吨。",
+              "hint": "运完之后，两边各是多少？列个式子。",
+              "estSec": 130
+            },
+            {
+              "id": "m6a-u4-a02",
+              "type": "calc",
+              "level": 2,
+              "stem": "鸡和兔共 30 只，一共 86 条腿，兔有多少只？",
+              "answer": 13,
+              "explain": "假设全是鸡 60 条腿，差 26 条，26÷2=13 只。",
+              "hint": "先按全是鸡算，再看差多少条腿。",
+              "estSec": 90
+            },
+            {
+              "id": "m6a-u4-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "大杯装 5 升，小杯装 2 升，一共 7 个杯子装了 26 升，大杯有多少个？",
+              "answer": 4,
+              "explain": "假设全是小杯 14 升，差 12 升，12÷3=4 个。",
+              "hint": "每个大杯比小杯多装 3 升。",
+              "estSec": 95
+            },
+            {
+              "id": "m6a-u4-a04",
+              "type": "calc",
+              "level": 2,
+              "stem": "买 3 件上衣和 4 条裤子一共 680 元，每件上衣 120 元，每条裤子多少元？",
+              "answer": 80,
+              "explain": "3 件上衣 360 元，剩 320 元是 4 条裤子的，每条 80 元。",
+              "hint": "先把上衣的钱减出来。",
+              "estSec": 85
+            },
+            {
+              "id": "m6a-u4-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "鸡的只数是兔的 2 倍，鸡和兔一共 40 条腿，兔有多少只？",
+              "answer": 5,
+              "explain": "兔 r 只，鸡 2r 只，2×2r+4r = 8r = 40，r=5。",
+              "hint": "设兔 r 只，鸡就是 2r 只。",
+              "estSec": 105
+            },
+            {
+              "id": "m6a-u4-a06",
+              "type": "calc",
+              "level": 2,
+              "stem": "买了 10 张票共花 152 元，成人票每张 20 元，学生票每张 8 元，成人票有多少张？",
+              "answer": 4,
+              "explain": "假设全买学生票 80 元，差 72 元，72÷12=6 张是学生的补充，成人票 4 张。",
+              "hint": "每换一张成人票多花 12 元。",
+              "estSec": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u5",
+      "title": "分数四则混合运算",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u5-k1",
+          "name": "同级运算",
+          "questions": [
+            {
+              "id": "m6a-u5-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/2 + 1/3 = ？",
+              "answer": "5/6",
+              "explain": "3/6 + 2/6 = 5/6。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u5-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/4 − 1/2 = ？",
+              "answer": "1/4",
+              "accept": [
+                "0.25"
+              ],
+              "explain": "3/4 − 2/4 = 1/4。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u5-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "1 − 1/5 − 2/5 = ？",
+              "answer": "2/5",
+              "accept": [
+                "0.4"
+              ],
+              "explain": "1 − 3/5 = 2/5。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u5-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/3 + 1/6 = ？",
+              "answer": "1/2",
+              "accept": [
+                "0.5"
+              ],
+              "explain": "2/6 + 1/6 = 3/6 = 1/2。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "m6a-u5-k2",
+          "name": "含括号的运算",
+          "questions": [
+            {
+              "id": "m6a-u5-q05",
+              "type": "calc",
+              "level": 1,
+              "stem": "(1/2 + 1/4) × 4 = ？",
+              "answer": 3,
+              "explain": "括号里 3/4，乘 4 得 3。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u5-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/3 × (3/4 + 3/8) = ？",
+              "answer": "3/4",
+              "accept": [
+                "0.75"
+              ],
+              "explain": "括号里 9/8，2/3×9/8 = 3/4。",
+              "estSec": 55
+            },
+            {
+              "id": "m6a-u5-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "(1 − 1/3) ÷ 2/3 = ？",
+              "answer": "1",
+              "explain": "括号里 2/3，2/3÷2/3 = 1。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "m6a-u5-k3",
+          "name": "运算律与简算",
+          "questions": [
+            {
+              "id": "m6a-u5-q08",
+              "type": "calc",
+              "level": 1,
+              "stem": "(1/2 + 1/3) × 6 = ？",
+              "answer": 5,
+              "explain": "1/2×6 + 1/3×6 = 3 + 2 = 5。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u5-q09",
+              "type": "calc",
+              "level": 1,
+              "stem": "5/7 × 14 − 6 = ？",
+              "answer": 4,
+              "explain": "5/7×14 = 10，10−6 = 4。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u5-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "7/8 × 4/5 + 1/8 × 4/5 = ？",
+              "answer": "4/5",
+              "accept": [
+                "0.8"
+              ],
+              "explain": "(7/8+1/8)×4/5 = 4/5。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "m6a-u5-k4",
+          "name": "乘除混合",
+          "questions": [
+            {
+              "id": "m6a-u5-q11",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/3 × 3/4 ÷ 1/2 = ？",
+              "answer": "1",
+              "explain": "2/3×3/4 = 1/2，1/2÷1/2 = 1。",
+              "estSec": 45
+            },
+            {
+              "id": "m6a-u5-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "5/6 ÷ 5/12 = ？",
+              "answer": 2,
+              "explain": "5/6 × 12/5 = 2。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u5-q13",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/2 + 1/2 × 1/2 = ？",
+              "answer": "3/4",
+              "accept": [
+                "0.75"
+              ],
+              "explain": "先乘后加：1/2 + 1/4 = 3/4。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u5-k5",
+          "name": "解决实际问题",
+          "questions": [
+            {
+              "id": "m6a-u5-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "一本书 120 页，第一天看了全书的 1/4，第二天看了全书的 1/3，两天一共看了多少页？",
+              "answer": 70,
+              "explain": "30 + 40 = 70 页。",
+              "estSec": 55
+            },
+            {
+              "id": "m6a-u5-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "一桶油重 20 千克，用去 1/4 后又倒出 1/4 千克，还剩多少千克？",
+              "answer": 14.75,
+              "tolerance": 0.05,
+              "explain": "20−5 = 15，15−0.25 = 14.75 千克。",
+              "estSec": 65
+            },
+            {
+              "id": "m6a-u5-q16",
+              "type": "calc",
+              "level": 1,
+              "stem": "水果店有苹果 240 千克，梨是苹果的 3/4，香蕉是梨的 2/3，香蕉有多少千克？",
+              "answer": 120,
+              "explain": "梨 180 千克，香蕉 180×2/3 = 120 千克。",
+              "estSec": 70
+            }
+          ]
+        },
+        {
+          "id": "m6a-u5-k6",
+          "name": "巧算与裂项",
+          "questions": [
+            {
+              "id": "m6a-u5-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "1/2 + 1/6 + 1/12 + 1/20 = ？",
+              "answer": "4/5",
+              "accept": [
+                "0.8"
+              ],
+              "explain": "拆成 (1−1/2)+(1/2−1/3)+(1/3−1/4)+(1/4−1/5) = 1−1/5 = 4/5。",
+              "hint": "1/6=1/2−1/3，1/12=1/3−1/4。",
+              "estSec": 120
+            },
+            {
+              "id": "m6a-u5-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "1/2 + 1/6 + 1/12 + 1/20 + 1/30 = ？",
+              "answer": "5/6",
+              "explain": "拆项相消，只剩 1 − 1/6 = 5/6。",
+              "hint": "1/30 = 1/5 − 1/6，再加下去看看。",
+              "estSec": 120
+            },
+            {
+              "id": "m6a-u5-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "(1/3 + 1/4) × 12 + 5 = ？",
+              "answer": 12,
+              "explain": "1/3×12=4，1/4×12=3，4+3+5 = 12。",
+              "hint": "用乘法分配律把 12 乘进去。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u5-a04",
+              "type": "fill",
+              "level": 2,
+              "stem": "5/6 × 7/8 + 1/6 × 7/8 = ？",
+              "answer": "7/8",
+              "accept": [
+                "0.875"
+              ],
+              "explain": "(5/6+1/6)×7/8 = 7/8。",
+              "hint": "提公因数 7/8。",
+              "estSec": 70
+            },
+            {
+              "id": "m6a-u5-a05",
+              "type": "fill",
+              "level": 2,
+              "stem": "3/5 × 1/2 ÷ 3/4 = ？",
+              "answer": "2/5",
+              "accept": [
+                "0.4"
+              ],
+              "explain": "3/5×1/2 = 3/10，3/10 × 4/3 = 2/5。",
+              "hint": "除以 3/4 就是乘 4/3。",
+              "estSec": 80
+            },
+            {
+              "id": "m6a-u5-a06",
+              "type": "fill",
+              "level": 2,
+              "stem": "1/(1×2) + 1/(2×3) + 1/(3×4) = ？",
+              "answer": "3/4",
+              "accept": [
+                "0.75"
+              ],
+              "explain": "(1−1/2)+(1/2−1/3)+(1/3−1/4) = 1−1/4 = 3/4。",
+              "hint": "1/(1×2) = 1 − 1/2 这样拆。",
+              "estSec": 110
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u6",
+      "title": "百分数",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u6-k1",
+          "name": "百分数的意义",
+          "questions": [
+            {
+              "id": "m6a-u6-q01",
+              "type": "choice",
+              "level": 1,
+              "stem": "百分数表示的是：",
+              "options": [
+                "A. 一个数是另一个数的百分之几",
+                "B. 一个具体的数量",
+                "C. 两个数的差",
+                "D. 两个数的积"
+              ],
+              "answer": "A",
+              "explain": "百分数只表示两个数的倍比关系，后面不带单位。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u6-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "一件衣服含棉 65%，表示棉的质量占衣服总质量的（ ）%。",
+              "answer": "65",
+              "accept": [
+                "65%"
+              ],
+              "explain": "65% 就是把总质量看作 100 份，棉占 65 份。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k2",
+          "name": "百分数与小数、分数的互化",
+          "questions": [
+            {
+              "id": "m6a-u6-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "25% 化成小数是（ ）。",
+              "answer": "0.25",
+              "explain": "去掉百分号，小数点向左移两位。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u6-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "0.6 化成百分数是（ ）。",
+              "answer": "60%",
+              "accept": [
+                "60"
+              ],
+              "explain": "小数点向右移两位再加百分号。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u6-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/4 化成百分数是（ ）。",
+              "answer": "25%",
+              "accept": [
+                "25"
+              ],
+              "explain": "1/4 = 0.25 = 25%。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u6-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "0.75 化成百分数是（ ）。",
+              "answer": "75%",
+              "accept": [
+                "75"
+              ],
+              "explain": "小数点右移两位，得 75%。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k3",
+          "name": "求百分率",
+          "questions": [
+            {
+              "id": "m6a-u6-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "20 是 50 的百分之几？",
+              "answer": "40%",
+              "accept": [
+                "40"
+              ],
+              "explain": "20÷50 = 0.4 = 40%。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u6-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "40 比 50 少百分之几？",
+              "answer": "20%",
+              "accept": [
+                "20"
+              ],
+              "explain": "差 10，10÷50 = 20%。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u6-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "60 比 50 多百分之几？",
+              "answer": "20%",
+              "accept": [
+                "20"
+              ],
+              "explain": "差 10，10÷50 = 20%。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u6-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "某班 50 人，今天缺席 2 人，今天的出勤率是多少？",
+              "answer": "96%",
+              "accept": [
+                "96"
+              ],
+              "explain": "出勤 48 人，48÷50 = 96%。",
+              "estSec": 50
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k4",
+          "name": "求一个数的百分之几",
+          "questions": [
+            {
+              "id": "m6a-u6-q11",
+              "type": "calc",
+              "level": 1,
+              "stem": "80 的 25% 是多少？",
+              "answer": 20,
+              "explain": "80×0.25 = 20。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u6-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "50% 的 80 是多少？",
+              "answer": 40,
+              "explain": "50% 就是一半，80 的一半是 40。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u6-q13",
+              "type": "calc",
+              "level": 1,
+              "stem": "100 元的商品涨价 10% 后是多少元？",
+              "answer": 110,
+              "explain": "涨了 10 元，100+10 = 110 元。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k5",
+          "name": "折扣",
+          "questions": [
+            {
+              "id": "m6a-u6-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "一件商品原价 200 元，打八折出售，现价多少元？",
+              "answer": 160,
+              "explain": "八折就是按 80% 卖，200×80% = 160 元。",
+              "estSec": 40
+            },
+            {
+              "id": "m6a-u6-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "一件衣服现价比原价降低 20% 后是 120 元，原价多少元？",
+              "answer": 150,
+              "explain": "现价占原价的 80%，120÷80% = 150 元。",
+              "estSec": 55
+            },
+            {
+              "id": "m6a-u6-q16",
+              "type": "fill",
+              "level": 1,
+              "stem": "打七折就是按原价的（ ）% 出售。",
+              "answer": "70",
+              "accept": [
+                "70%"
+              ],
+              "explain": "几折就是百分之几十。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k6",
+          "name": "利息与纳税",
+          "questions": [
+            {
+              "id": "m6a-u6-q17",
+              "type": "calc",
+              "level": 1,
+              "stem": "存入银行 2000 元，年利率 2%，一年后可得利息多少元？",
+              "answer": 40,
+              "explain": "利息 = 本金×利率×时间 = 2000×2%×1 = 40 元。",
+              "estSec": 55
+            },
+            {
+              "id": "m6a-u6-q18",
+              "type": "calc",
+              "level": 1,
+              "stem": "存入银行 5000 元，年利率 3%，两年后可得利息多少元？",
+              "answer": 300,
+              "explain": "5000×3%×2 = 300 元。",
+              "estSec": 60
+            },
+            {
+              "id": "m6a-u6-q19",
+              "type": "choice",
+              "level": 1,
+              "stem": "计算利息的公式是：",
+              "options": [
+                "A. 本金×利率×时间",
+                "B. 本金÷利率",
+                "C. 本金+利率",
+                "D. 本金×时间"
+              ],
+              "answer": "A",
+              "explain": "利息 = 本金 × 利率 × 时间。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "m6a-u6-k7",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "m6a-u6-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "一件商品先涨价 20%，再降价 20%，现价是原价的百分之几？",
+              "answer": "96%",
+              "accept": [
+                "96"
+              ],
+              "explain": "1×1.2×0.8 = 0.96，即 96%。",
+              "hint": "设原价为 1，两次变化各乘一次。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u6-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "一件商品先打八折，再打九折，现价是原价的百分之几？",
+              "answer": "72%",
+              "accept": [
+                "72"
+              ],
+              "explain": "0.8×0.9 = 0.72，即 72%。",
+              "hint": "两次打折要连乘，不能相加。",
+              "estSec": 100
+            },
+            {
+              "id": "m6a-u6-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "甲数是乙数的 125%，乙数比甲数少百分之几？",
+              "answer": "20%",
+              "accept": [
+                "20"
+              ],
+              "explain": "设乙数 100，甲数 125，少 25，25÷125 = 20%。",
+              "hint": "「比甲数少」要除以甲数。",
+              "estSec": 120
+            },
+            {
+              "id": "m6a-u6-a04",
+              "type": "fill",
+              "level": 2,
+              "stem": "一件商品成本 80 元，标价 120 元，按标价打八折出售，利润率是多少？",
+              "answer": "20%",
+              "accept": [
+                "20"
+              ],
+              "explain": "售价 96 元，利润 16 元，16÷80 = 20%。",
+              "hint": "利润率是利润除以成本。",
+              "estSec": 130
+            },
+            {
+              "id": "m6a-u6-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "某商品打八折后是 160 元，按原价打七五折应卖多少元？",
+              "answer": 150,
+              "explain": "原价 160÷0.8 = 200 元，200×0.75 = 150 元。",
+              "hint": "先把原价求出来。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u6-a06",
+              "type": "fill",
+              "level": 2,
+              "stem": "男生人数比女生多 25%，女生人数比男生少百分之几？",
+              "answer": "20%",
+              "accept": [
+                "20"
+              ],
+              "explain": "设女生 100，男生 125，少 25，25÷125 = 20%。",
+              "hint": "「比男生少」要除以男生人数。",
+              "estSec": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m6a-u7",
+      "title": "整理与复习",
+      "knowledgePoints": [
+        {
+          "id": "m6a-u7-k1",
+          "name": "长方体和正方体回顾",
+          "questions": [
+            {
+              "id": "m6a-u7-q01",
+              "type": "calc",
+              "level": 1,
+              "stem": "棱长 5 厘米的正方体，体积是多少立方厘米？",
+              "answer": 125,
+              "explain": "5×5×5 = 125。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u7-q02",
+              "type": "calc",
+              "level": 1,
+              "stem": "长 6 厘米、宽 5 厘米、高 4 厘米的长方体，表面积是多少平方厘米？",
+              "answer": 148,
+              "explain": "30+24+20 = 74，乘 2 得 148。",
+              "estSec": 50
+            },
+            {
+              "id": "m6a-u7-q03",
+              "type": "calc",
+              "level": 1,
+              "stem": "一个长方体体积 96 立方厘米，长 8 厘米、宽 4 厘米，高是多少厘米？",
+              "answer": 3,
+              "explain": "96÷(8×4) = 3 厘米。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "m6a-u7-k2",
+          "name": "分数运算回顾",
+          "questions": [
+            {
+              "id": "m6a-u7-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/5 × 10 = ？",
+              "answer": "6",
+              "explain": "10÷5=2，3×2=6。",
+              "estSec": 25
+            },
+            {
+              "id": "m6a-u7-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "3/4 ÷ 6 = ？",
+              "answer": "1/8",
+              "accept": [
+                "0.125"
+              ],
+              "explain": "3/4×1/6 = 3/24 = 1/8。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u7-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "1/2 + 1/4 + 1/8 = ？",
+              "answer": "7/8",
+              "explain": "4/8+2/8+1/8 = 7/8。",
+              "estSec": 35
+            },
+            {
+              "id": "m6a-u7-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "2/3 的倒数是（ ）。",
+              "answer": "3/2",
+              "accept": [
+                "1.5"
+              ],
+              "explain": "分子分母交换，得 3/2。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u7-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "5/6 × 12 = ？",
+              "answer": "10",
+              "explain": "12÷6=2，5×2=10。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "m6a-u7-k3",
+          "name": "百分数回顾",
+          "questions": [
+            {
+              "id": "m6a-u7-q09",
+              "type": "calc",
+              "level": 1,
+              "stem": "48 的 25% 是多少？",
+              "answer": 12,
+              "explain": "48×0.25 = 12。",
+              "estSec": 30
+            },
+            {
+              "id": "m6a-u7-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "0.75 化成百分数是（ ）。",
+              "answer": "75%",
+              "accept": [
+                "75"
+              ],
+              "explain": "小数点右移两位，得 75%。",
+              "estSec": 20
+            },
+            {
+              "id": "m6a-u7-q11",
+              "type": "fill",
+              "level": 1,
+              "stem": "一件商品原价 80 元，现价 68 元，降低了百分之几？",
+              "answer": "15%",
+              "accept": [
+                "15"
+              ],
+              "explain": "降了 12 元，12÷80 = 15%。",
+              "estSec": 55
+            }
+          ]
+        },
+        {
+          "id": "m6a-u7-k4",
+          "name": "策略与实际问题回顾",
+          "questions": [
+            {
+              "id": "m6a-u7-q12",
+              "type": "calc",
+              "level": 1,
+              "stem": "鸡和兔共 12 只，一共 32 条腿，兔有多少只？",
+              "answer": 4,
+              "explain": "假设全是鸡 24 条腿，多 8 条，8÷2 = 4 只。",
+              "estSec": 70
+            },
+            {
+              "id": "m6a-u7-q13",
+              "type": "calc",
+              "level": 1,
+              "stem": "5 元和 10 元的人民币共 8 张，一共 65 元，10 元的有多少张？",
+              "answer": 5,
+              "explain": "假设全是 5 元是 40 元，差 25 元，25÷5 = 5 张。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u7-q14",
+              "type": "calc",
+              "level": 1,
+              "stem": "大船坐 6 人，小船坐 4 人，7 只船正好坐 38 人，大船有多少只？",
+              "answer": 5,
+              "explain": "假设全是小船 28 人，差 10 人，10÷2 = 5 只。",
+              "estSec": 75
+            },
+            {
+              "id": "m6a-u7-q15",
+              "type": "calc",
+              "level": 1,
+              "stem": "一桶油用去 2/5 后还剩 18 千克，用去了多少千克？",
+              "answer": 12,
+              "explain": "整桶 30 千克，用去 12 千克。",
+              "estSec": 80
+            }
+          ]
+        },
+        {
+          "id": "m6a-u7-k5",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "m6a-u7-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "1/(1×2) + 1/(2×3) + 1/(3×4) = ？",
+              "answer": "3/4",
+              "accept": [
+                "0.75"
+              ],
+              "explain": "拆项相消，得 1 − 1/4 = 3/4。",
+              "hint": "1/(1×2)=1−1/2，1/(2×3)=1/2−1/3。",
+              "estSec": 110
+            },
+            {
+              "id": "m6a-u7-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "一件商品先打八折，再打九折，现价是原价的百分之几？",
+              "answer": "72%",
+              "accept": [
+                "72"
+              ],
+              "explain": "0.8×0.9 = 0.72。",
+              "hint": "两次折扣连乘。",
+              "estSec": 95
+            },
+            {
+              "id": "m6a-u7-a03",
+              "type": "calc",
+              "level": 2,
+              "stem": "鸡和兔共 25 只，兔的腿比鸡的腿多 10 条，兔有多少只？",
+              "answer": 10,
+              "explain": "4r−2(25−r) = 10，6r = 60，r = 10。",
+              "hint": "设兔 r 只，鸡 25−r 只。",
+              "estSec": 130
+            },
+            {
+              "id": "m6a-u7-a04",
+              "type": "fill",
+              "level": 2,
+              "stem": "把一根 4 米长的木料平均锯成 5 段，每段占全长的几分之几？",
+              "answer": "1/5",
+              "accept": [
+                "0.2"
+              ],
+              "explain": "平均 5 段，每段占全长的 1/5。",
+              "hint": "问的是占全长的几分之几，不是每段多长。",
+              "estSec": 70
+            },
+            {
+              "id": "m6a-u7-a05",
+              "type": "calc",
+              "level": 2,
+              "stem": "一个数的 3/5 是 30，这个数的 1/2 是多少？",
+              "answer": 25,
+              "explain": "这个数 30÷3/5 = 50，50×1/2 = 25。",
+              "hint": "先求出这个数。",
+              "estSec": 85
+            },
+            {
+              "id": "m6a-u7-a06",
+              "type": "calc",
+              "level": 2,
+              "stem": "一个正方体的棱长总和是 48 厘米，它的表面积是多少平方厘米？",
+              "answer": 96,
+              "explain": "棱长 48÷12 = 4 厘米，表面积 4×4×6 = 96。",
+              "hint": "先由棱长总和求出棱长。",
+              "estSec": 90
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+  <script>
+window.DATA = window.DATA || {};
+window.DATA.chinese = {
+  "subject": "chinese",
+  "subjectName": "语文",
+  "textbook": "统编版",
+  "grade": "六年级",
+  "term": "上册",
+  "note": "按统编版六年级上册编排，9 个单元（含 1 个综合运用），共 123 题。课文篇目对应六上教材，单元顺序请与课本核对。",
+  "units": [
+    {
+      "id": "ch6a-u1",
+      "title": "草原·丁香结·古诗词三首",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u1-k1",
+          "name": "作者与字音",
+          "questions": [
+            {
+              "id": "ch6a-u1-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "《草原》的作者是（ ）。",
+              "answer": "老舍",
+              "accept": [
+                "舒庆春"
+              ],
+              "explain": "《草原》是老舍的散文，老舍原名舒庆春。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q02",
+              "type": "choice",
+              "level": 1,
+              "stem": "“渲染”的“渲”读音是：",
+              "options": [
+                "A. xuān",
+                "B. xuàn",
+                "C. xuǎn",
+                "D. xiàn"
+              ],
+              "answer": "B",
+              "explain": "渲染读 xuàn rǎn，不读 xuān。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "《丁香结》的作者是（ ）。",
+              "answer": "宗璞",
+              "explain": "《丁香结》是宗璞的散文，由丁香结写到人生的结。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u1-k2",
+          "name": "词语理解",
+          "questions": [
+            {
+              "id": "ch6a-u1-q04",
+              "type": "choice",
+              "level": 1,
+              "stem": "“一碧千里”的意思是：",
+              "options": [
+                "A. 一片碧绿",
+                "B. 到处都是绿色，一眼望不到边",
+                "C. 水很深",
+                "D. 天空很蓝"
+              ],
+              "answer": "B",
+              "explain": "“一”是全部，“千里”指很远，合起来就是青绿色一直铺到天边。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“翠色欲流”中“欲”的意思是（ ）。",
+              "answer": "将要",
+              "accept": [
+                "要",
+                "快要",
+                "好像要"
+              ],
+              "explain": "“欲”在这里是“将要”的意思，写绿得快要流动起来。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "“襟飘带舞”形容（ ）。",
+              "answer": "衣襟和裙带随风飘动",
+              "accept": [
+                "衣服随风飘动",
+                "衣襟和裙带迎风飘动"
+              ],
+              "explain": "襟指衣襟，带指衣带，写草原上人们骑马迎客时衣衫飘扬的样子。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u1-k3",
+          "name": "古诗词默写与作者",
+          "questions": [
+            {
+              "id": "ch6a-u1-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《宿建德江》的作者是（ ）。",
+              "answer": "孟浩然",
+              "explain": "孟浩然是唐代山水田园派诗人。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“野旷天低树”的下一句是（ ）。",
+              "answer": "江清月近人",
+              "explain": "全诗是“移舟泊烟渚，日暮客愁新。野旷天低树，江清月近人。”",
+              "estSec": 40
+            },
+            {
+              "id": "ch6a-u1-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《六月二十七日望湖楼醉书》的作者是（ ）。",
+              "answer": "苏轼",
+              "explain": "苏轼是北宋文学家，《题西林壁》《饮湖上初晴后雨》也是他写的。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "“黑云翻墨未遮山”的下一句是（ ）。",
+              "answer": "白雨跳珠乱入船",
+              "explain": "把黑云比作翻倒的墨汁，把雨点比作跳动的珍珠。",
+              "estSec": 40
+            },
+            {
+              "id": "ch6a-u1-q11",
+              "type": "fill",
+              "level": 1,
+              "stem": "《西江月·夜行黄沙道中》的作者是（ ）。",
+              "answer": "辛弃疾",
+              "explain": "辛弃疾是南宋词人，这是他的名篇。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u1-q12",
+              "type": "fill",
+              "level": 1,
+              "stem": "“稻花香里说丰年”的下一句是（ ）。",
+              "answer": "听取蛙声一片",
+              "explain": "上片写夏夜景色，下片写下雨慌忙找地方避雨。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u1-k4",
+          "name": "修辞与表达",
+          "questions": [
+            {
+              "id": "ch6a-u1-q13",
+              "type": "choice",
+              "level": 1,
+              "stem": "“连骏马和大牛都有时候静立不动，好像回味着草原的无限乐趣。”用了什么修辞手法？",
+              "options": [
+                "A. 比喻",
+                "B. 拟人",
+                "C. 夸张",
+                "D. 排比"
+              ],
+              "answer": "B",
+              "explain": "把人的动作“回味乐趣”给牛马，是拟人。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u1-q14",
+              "type": "choice",
+              "level": 1,
+              "stem": "“羊群……像给无边的绿毯绣上了白色的大花。”句中把羊群比作：",
+              "options": [
+                "A. 绿毯",
+                "B. 白色的大花",
+                "C. 绣花针",
+                "D. 草原"
+              ],
+              "answer": "B",
+              "explain": "“绿毯”比的是草原，“白色的大花”比的是羊群。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u1-k5",
+          "name": "课文理解",
+          "questions": [
+            {
+              "id": "ch6a-u1-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "《草原》结尾“蒙汉情深何忍别，天涯碧草话斜阳”表达了（ ）之情。",
+              "answer": "蒙汉两族人民依依惜别",
+              "accept": [
+                "蒙汉情深",
+                "民族团结",
+                "依依惜别"
+              ],
+              "explain": "这一句点明中心：蒙汉两族人民感情深厚，难舍难分。",
+              "hint": "看看这句里“蒙汉”两个字指的是谁和谁。",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u1-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《丁香结》中“结”象征着人生中的（ ）。",
+              "answer": "愁怨",
+              "accept": [
+                "烦恼",
+                "不顺心的事"
+              ],
+              "explain": "作者由丁香的花苞想到人生的愁怨，认为人生总有解不开的结。",
+              "hint": "课文最后一段说“结是解不完的”。",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u1-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《宿建德江》中“移舟泊烟渚”的下一句是（ ）。",
+              "answer": "日暮客愁新",
+              "explain": "“泊烟渚”写停船，“客愁新”写旅人新添的愁绪。",
+              "hint": "诗的第一联写停船后诗人看到日落。",
+              "estSec": 60
+            },
+            {
+              "id": "ch6a-u1-a04",
+              "type": "fill",
+              "level": 2,
+              "stem": "《西江月·夜行黄沙道中》中“明月别枝惊鹊”的下一句是（ ）。",
+              "answer": "清风半夜鸣蝉",
+              "explain": "这一联是写景名句：月光惊起喜鹊，清风送来蝉鸣。",
+              "hint": "上半句写“明月”“鹊”，下半句写风和蝉。",
+              "estSec": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u2",
+      "title": "七律·长征·狼牙山五壮士·开国大典",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u2-k1",
+          "name": "字词与作者",
+          "questions": [
+            {
+              "id": "ch6a-u2-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "《七律·长征》的作者是（ ）。",
+              "answer": "毛泽东",
+              "explain": "这是毛泽东在长征途中写的一首七言律诗。",
+              "estSec": 20
+            },
+            {
+              "id": "ch6a-u2-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“五岭逶迤腾细浪”中“逶迤”的意思是（ ）。",
+              "answer": "弯曲绵延",
+              "accept": [
+                "弯弯曲曲",
+                "绵延",
+                "蜿蜒"
+              ],
+              "explain": "逶迤写山路连绵起伏的样子。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u2-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“乌蒙磅礴走泥丸”中“磅礴”形容（ ）。",
+              "answer": "气势雄伟",
+              "accept": [
+                "气势盛大",
+                "气势雄壮",
+                "雄伟"
+              ],
+              "explain": "磅礴指气势大，这里写乌蒙山高大雄壮。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u2-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“万水千山只等闲”中“等闲”的意思是（ ）。",
+              "answer": "平常",
+              "accept": [
+                "平平常常",
+                "平常的事",
+                "不放在眼里"
+              ],
+              "explain": "把万水千山看作平常的事，写出红军的无畏。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u2-k2",
+          "name": "诗歌理解",
+          "questions": [
+            {
+              "id": "ch6a-u2-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "《七律·长征》中总领全诗的一句是（ ）。",
+              "answer": "红军不怕远征难",
+              "accept": [
+                "红军不怕远征难，万水千山只等闲"
+              ],
+              "explain": "这一句是全诗的总起，后面都是围绕“不怕难”展开的。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u2-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "“金沙水拍云崖暖”中的“暖”表达了红军（ ）的心情。",
+              "answer": "欢快",
+              "accept": [
+                "喜悦",
+                "高兴",
+                "胜利的喜悦"
+              ],
+              "explain": "巧渡金沙江成功，“暖”写出红军渡过天险后的喜悦。",
+              "estSec": 50
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u2-k3",
+          "name": "课文内容",
+          "questions": [
+            {
+              "id": "ch6a-u2-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《狼牙山五壮士》中五壮士跳崖的地点是（ ）。",
+              "answer": "棋盘陀",
+              "accept": [
+                "狼牙山棋盘陀"
+              ],
+              "explain": "五壮士把敌人引上狼牙山的棋盘陀，最后跳崖。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u2-q08",
+              "type": "calc",
+              "level": 1,
+              "stem": "《开国大典》写的是（ ）年 10 月 1 日的事。",
+              "answer": 1949,
+              "explain": "1949 年 10 月 1 日中华人民共和国成立。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u2-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《灯光》中郝副营长点燃书本是为了（ ）。",
+              "answer": "照亮前进的路",
+              "accept": [
+                "给后续部队指路",
+                "为部队照亮道路",
+                "照亮道路"
+              ],
+              "explain": "他为了给后续部队指路，点燃书本，暴露了自己。",
+              "estSec": 50
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u2-k4",
+          "name": "点面结合",
+          "questions": [
+            {
+              "id": "ch6a-u2-q10",
+              "type": "choice",
+              "level": 1,
+              "stem": "“三十万人一齐脱帽肃立，一齐抬起头”这种写众多人的写法是（ ）描写。",
+              "options": [
+                "A. 点",
+                "B. 面",
+                "C. 环境",
+                "D. 心理"
+              ],
+              "answer": "B",
+              "explain": "写一群人叫“面”，写某一个人叫“点”，点面结合才写得又全又细。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u2-q11",
+              "type": "choice",
+              "level": 1,
+              "stem": "“毛主席亲自按动连通电动旗杆的电钮”属于（ ）描写。",
+              "options": [
+                "A. 面",
+                "B. 点",
+                "C. 环境",
+                "D. 侧面"
+              ],
+              "answer": "B",
+              "explain": "镜头对准一个人，就是“点”。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u2-k5",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u2-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "“大渡桥横铁索寒”中的“寒”写出了（ ）。",
+              "answer": "战斗的惊险",
+              "accept": [
+                "惊险",
+                "激烈",
+                "惊心动魄"
+              ],
+              "explain": "“暖”与“寒”对照：一个写胜利的喜悦，一个写强渡大渡河的惊险。",
+              "hint": "想一想红军在大渡河上经历的是什么样的战斗。",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u2-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《开国大典》按（ ）顺序来写。",
+              "answer": "时间",
+              "accept": [
+                "时间顺序"
+              ],
+              "explain": "从早上会场、下午典礼，到阅兵、游行，按时间一步步推进。",
+              "hint": "看看课文里有没有“早上”“下午”“傍晚”这样的词。",
+              "estSec": 70
+            },
+            {
+              "id": "ch6a-u2-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《狼牙山五壮士》按（ ）的顺序来写。",
+              "answer": "事情发展",
+              "accept": [
+                "事情发展的顺序"
+              ],
+              "explain": "接受任务—痛击敌人—引上绝路—顶峰歼敌—跳下悬崖，一步步发展。",
+              "hint": "把五件事按先后排一排，看它们是什么关系。",
+              "estSec": 70
+            },
+            {
+              "id": "ch6a-u2-a04",
+              "type": "fill",
+              "level": 2,
+              "stem": "《七律·长征》中“三军过后尽开颜”的“三军”指的是（ ）。",
+              "answer": "红军",
+              "accept": [
+                "红军全体",
+                "红一方面军"
+              ],
+              "explain": "这里泛指长征的红军队伍，翻过岷山后全体欢欣。",
+              "hint": "这首诗写的是哪支队伍的长征？",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u3",
+      "title": "竹节人·宇宙生命之谜·故宫博物院",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u3-k1",
+          "name": "说明方法",
+          "questions": [
+            {
+              "id": "ch6a-u3-q01",
+              "type": "choice",
+              "level": 1,
+              "stem": "“地球的表面积约 5.1 亿平方千米”用了（ ）的说明方法。",
+              "options": [
+                "A. 举例子",
+                "B. 列数字",
+                "C. 打比方",
+                "D. 分类别"
+              ],
+              "answer": "B",
+              "explain": "出现具体数字，就是列数字。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u3-q02",
+              "type": "choice",
+              "level": 1,
+              "stem": "“地球在群星璀璨的宇宙中，就像一叶扁舟”用了（ ）的说明方法。",
+              "options": [
+                "A. 列数字",
+                "B. 打比方",
+                "C. 举例子",
+                "D. 作比较"
+              ],
+              "answer": "B",
+              "explain": "用“一叶扁舟”来比方地球，是打比方。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u3-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "说明文里“约”“大约”这类词不能删，因为（ ）。",
+              "answer": "体现了说明文语言的准确性",
+              "accept": [
+                "说明文语言的准确性",
+                "准确",
+                "科学严谨"
+              ],
+              "explain": "数据是估算的，删掉就变成确定的数，不准确了。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u3-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "说明文常见的说明方法有列数字、打比方、作比较和（ ）。",
+              "answer": "举例子",
+              "accept": [
+                "分类别"
+              ],
+              "explain": "举例子让说明更具体，分类别让条理更清楚。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u3-k2",
+          "name": "课文内容",
+          "questions": [
+            {
+              "id": "ch6a-u3-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "《竹节人》的作者是（ ）。",
+              "answer": "范锡林",
+              "explain": "范锡林写的童年回忆散文。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u3-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "故宫又称（ ）。",
+              "answer": "紫禁城",
+              "explain": "故宫旧称紫禁城，是明清两代的皇宫。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u3-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "故宫三大殿依次是太和殿、（ ）、保和殿。",
+              "answer": "中和殿",
+              "explain": "太和殿、中和殿、保和殿在一条中轴线上。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u3-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "故宫的“前朝”主要用于（ ）。",
+              "answer": "举行典礼",
+              "accept": [
+                "举行大典",
+                "举行仪式"
+              ],
+              "explain": "前朝是皇帝举行大典的地方，后廷才是居住的地方。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u3-k3",
+          "name": "阅读策略",
+          "questions": [
+            {
+              "id": "ch6a-u3-q09",
+              "type": "choice",
+              "level": 1,
+              "stem": "读《竹节人》时只想了解“竹节人怎么做”，最合适的读法是：",
+              "options": [
+                "A. 逐字精读全文",
+                "B. 快速浏览找到相关段落再细读",
+                "C. 只看开头",
+                "D. 只看结尾"
+              ],
+              "answer": "B",
+              "explain": "带着目的读，就要先浏览定位，再精读需要的部分。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u3-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u3-a01",
+              "type": "choice",
+              "level": 2,
+              "stem": "下面哪一句用了“作比较”的说明方法？",
+              "options": [
+                "A. 地球表面积约 5.1 亿平方千米",
+                "B. 火星与地球有不少相似之处，但至今没发现生命",
+                "C. 地球像一叶扁舟",
+                "D. 蜜蜂靠什么辨认方向"
+              ],
+              "answer": "B",
+              "explain": "把火星和地球放在一起比较，就是作比较。",
+              "hint": "看哪一句把两个对象放在一起说。",
+              "estSec": 80
+            },
+            {
+              "id": "ch6a-u3-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《竹节人》中“我们”玩竹节人被老师没收后，发现老师（ ）。",
+              "answer": "也在玩",
+              "accept": [
+                "也在玩竹节人",
+                "自己也玩"
+              ],
+              "explain": "这个细节写出老师的童心，也让文章有趣味。",
+              "hint": "结尾写“我们”看到办公室里的老师在做什么。",
+              "estSec": 70
+            },
+            {
+              "id": "ch6a-u3-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《宇宙生命之谜》告诉我们，生命存在的条件之一是（ ）。",
+              "answer": "适宜的温度",
+              "accept": [
+                "水",
+                "阳光",
+                "氧气",
+                "适宜的温度和水"
+              ],
+              "explain": "课文提到生命需要适宜的温度、水和大气等条件。",
+              "hint": "想一想地球上为什么能有生命。",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u4",
+      "title": "桥·穷人（小说单元）",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u4-k1",
+          "name": "小说常识",
+          "questions": [
+            {
+              "id": "ch6a-u4-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "小说的三要素是人物、情节和（ ）。",
+              "answer": "环境",
+              "explain": "人物、情节、环境，是小说的三个基本要素。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u4-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "《桥》的作者是（ ）。",
+              "answer": "谈歌",
+              "explain": "《桥》是谈歌写的微型小说。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u4-k2",
+          "name": "人物与情节",
+          "questions": [
+            {
+              "id": "ch6a-u4-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "《桥》中老支书在洪水中（ ），自己最后牺牲。",
+              "answer": "指挥村民先走",
+              "accept": [
+                "让村民先走",
+                "指挥村民撤离",
+                "组织村民过桥"
+              ],
+              "explain": "他把生的希望留给群众，把死的危险留给自己。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u4-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "《桥》结尾揭示老汉和小伙子是（ ）关系。",
+              "answer": "父子",
+              "explain": "悬念在结尾揭开，更让人感动。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u4-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "《穷人》的作者是（ ）国作家（ ）。",
+              "answer": "俄国列夫·托尔斯泰",
+              "accept": [
+                "列夫·托尔斯泰",
+                "俄国托尔斯泰",
+                "俄列夫托尔斯泰"
+              ],
+              "explain": "列夫·托尔斯泰是俄国作家，还写过《战争与和平》。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u4-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "《穷人》中桑娜抱回邻居的孩子后“心跳得很厉害”，说明她：",
+              "options": [
+                "A. 很害怕黑夜",
+                "B. 担心丈夫责怪，内心矛盾",
+                "C. 非常高兴",
+                "D. 身体不舒服"
+              ],
+              "answer": "B",
+              "explain": "她既同情孩子，又怕丈夫埋怨，所以心跳得厉害。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u4-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《穷人》中桑娜和渔夫的性格特点是（ ）。",
+              "answer": "善良",
+              "accept": [
+                "乐于助人",
+                "宁可自己受苦也要帮助别人"
+              ],
+              "explain": "自己已经很难，还是把孩子抱了回来。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u4-k3",
+          "name": "环境描写",
+          "questions": [
+            {
+              "id": "ch6a-u4-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“屋外寒风呼啸，汹涌澎湃的海浪拍击着海岸”属于（ ）描写。",
+              "answer": "环境",
+              "explain": "写天气和景物，就是环境描写。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u4-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "小说中环境描写的作用是（ ）。",
+              "answer": "烘托气氛",
+              "accept": [
+                "推动情节",
+                "衬托人物",
+                "烘托气氛推动情节"
+              ],
+              "explain": "环境能烘托气氛，也能衬托人物心情、推动情节。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u4-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u4-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "《桥》中“木桥开始发抖，开始痛苦地呻吟”用了（ ）的修辞。",
+              "answer": "拟人",
+              "explain": "桥会“发抖”“呻吟”，是把桥当成人来写。",
+              "hint": "桥会不会发抖、呻吟？谁才会？",
+              "estSec": 70
+            },
+            {
+              "id": "ch6a-u4-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《桥》中老支书“像一座山”，这个比喻写出了他（ ）。",
+              "answer": "镇定",
+              "accept": [
+                "沉稳",
+                "临危不乱",
+                "镇定自若"
+              ],
+              "explain": "洪水面前像山一样不动摇，写出老支书的镇定。",
+              "hint": "山给人什么感觉？洪水来了他还站得住吗？",
+              "estSec": 80
+            },
+            {
+              "id": "ch6a-u4-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《穷人》“自己也不知道为什么要这样做，但是觉得非这样做不可”表现了桑娜（ ）。",
+              "answer": "善良的本性",
+              "accept": [
+                "善良",
+                "同情心"
+              ],
+              "explain": "不用想就去做，说明善良已经成为她的本能。",
+              "hint": "“不用想就去做”说明这种选择是出于什么？",
+              "estSec": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u5",
+      "title": "夏天里的成长·盼",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u5-k1",
+          "name": "中心句",
+          "questions": [
+            {
+              "id": "ch6a-u5-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "《夏天里的成长》的中心句是（ ）。",
+              "answer": "夏天是万物迅速生长的季节",
+              "explain": "全文都围绕这一句展开。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u5-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“夏天是万物迅速生长的季节”这句话在文中的作用是（ ）。",
+              "answer": "总起全文",
+              "accept": [
+                "中心句",
+                "统领全文"
+              ],
+              "explain": "放在开头，总起全文，后面分别从不同方面说明。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u5-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“一过夏天，小学生有的成了中学生”说明不仅动植物在长，（ ）也在成长。",
+              "answer": "人",
+              "accept": [
+                "人们",
+                "孩子"
+              ],
+              "explain": "文章最后写到人，把“成长”落到人身上。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u5-k2",
+          "name": "写法",
+          "questions": [
+            {
+              "id": "ch6a-u5-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“飞快的长，跳跃的长，活生生的看得见的长”用了（ ）的修辞。",
+              "answer": "排比",
+              "explain": "三个结构相似的短语连用，语气更强。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u5-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“人也是一样，要赶时候，赶热天，尽量地用力地长”这句话的作用是（ ）。",
+              "answer": "点明中心",
+              "accept": [
+                "升华主题",
+                "点题"
+              ],
+              "explain": "由物及人，把文章的立意提上去。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u5-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "《夏天里的成长》围绕中心句，从哪几个方面来写？",
+              "options": [
+                "A. 动物、植物、人",
+                "B. 植物、山河、人",
+                "C. 天气、植物、动物",
+                "D. 植物、动物、山河、人"
+              ],
+              "answer": "D",
+              "explain": "先写植物和动物，再写山河土地，最后写人。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u5-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《夏天里的成长》中“尽量地用力地长”，这里“长”指的是（ ）。",
+              "answer": "成长",
+              "accept": [
+                "进步",
+                "成长进步",
+                "本领的增长"
+              ],
+              "explain": "表面写植物长，实际写人的成长和进步。",
+              "estSec": 50
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u5-k3",
+          "name": "《盼》的内容",
+          "questions": [
+            {
+              "id": "ch6a-u5-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "《盼》的作者是（ ）。",
+              "answer": "铁凝",
+              "explain": "铁凝是当代作家。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u5-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《盼》围绕“盼”写了“我”盼（ ）的事。",
+              "answer": "下雨穿新雨衣",
+              "accept": [
+                "下雨",
+                "穿新雨衣",
+                "下雨穿雨衣"
+              ],
+              "explain": "新雨衣买回来，一心盼着下雨好穿出去。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u5-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "《盼》的线索是（ ）。",
+              "answer": "新雨衣",
+              "accept": [
+                "雨衣"
+              ],
+              "explain": "全文都绕着这件新雨衣转。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u5-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u5-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "《盼》中“我”的心情变化是：盼——（ ）——失望——惊喜。",
+              "answer": "焦急",
+              "accept": [
+                "着急",
+                "期待"
+              ],
+              "explain": "盼下雨、焦急等待、以为穿不成了很失望，最后真的下雨了又惊喜。",
+              "hint": "中间那段“我”在等什么？等的时候心里是什么感觉？",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u5-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《夏天里的成长》最后写人，是要说明人也要（ ）。",
+              "answer": "抓住时机成长",
+              "accept": [
+                "抓紧时间成长",
+                "及时努力",
+                "趁着年少努力"
+              ],
+              "explain": "就像夏天是万物生长的好时候，人也该在最好的年华努力。",
+              "hint": "“赶时候、赶热天”是在说时机。",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u5-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《盼》中反复写“我”看天、听雨，这种写法是为了突出（ ）。",
+              "answer": "盼的急切",
+              "accept": [
+                "急切的心情",
+                "盼望的心情",
+                "心情急切"
+              ],
+              "explain": "反复的动作细节，把“盼”写得特别具体。",
+              "hint": "同样的事做了一遍又一遍，说明心里什么感觉？",
+              "estSec": 85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u6",
+      "title": "只有一个地球·青山不老·三黑和土地",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u6-k1",
+          "name": "说明方法",
+          "questions": [
+            {
+              "id": "ch6a-u6-q01",
+              "type": "choice",
+              "level": 1,
+              "stem": "“地球的表面积约 5.1 亿平方千米，人类生活的陆地大约只占其中的五分之一”用了（ ）的说明方法。",
+              "options": [
+                "A. 打比方",
+                "B. 列数字",
+                "C. 举例子",
+                "D. 分类别"
+              ],
+              "answer": "B",
+              "explain": "用具体数字说明地球的大小和陆地比例。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u6-q02",
+              "type": "choice",
+              "level": 1,
+              "stem": "“地球在群星璀璨的宇宙中，就像一叶扁舟”用了（ ）的说明方法。",
+              "options": [
+                "A. 作比较",
+                "B. 打比方",
+                "C. 列数字",
+                "D. 举例子"
+              ],
+              "answer": "B",
+              "explain": "把地球比作小舟，形象地写出地球的渺小。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u6-k2",
+          "name": "课文内容",
+          "questions": [
+            {
+              "id": "ch6a-u6-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“我们这个地球太可爱了，同时又太容易破碎了”这句话是（ ）说的。",
+              "answer": "宇航员",
+              "explain": "课文开头引用宇航员的话，引出全文。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u6-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "地球的自然资源可以分为（ ）资源和不可再生资源两类。",
+              "answer": "可再生",
+              "explain": "水、森林等可再生，矿产等不可再生。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u6-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "人类不能指望破坏地球后再移居别的星球，因为（ ）。",
+              "answer": "没有适合人类居住的星球",
+              "accept": [
+                "没有第二个地球",
+                "别的星球不适合人类居住"
+              ],
+              "explain": "课文明确说，目前没有发现适合人类居住的第二个星球。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u6-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "《青山不老》中的老人（ ）年如一日植树造林。",
+              "answer": "15",
+              "accept": [
+                "十五",
+                "15年"
+              ],
+              "explain": "老人在晋西北的荒漠上种了十五年的树。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u6-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《三黑和土地》的作者是（ ）。",
+              "answer": "苏金伞",
+              "explain": "苏金伞的诗写农民对土地的感情。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u6-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "《三黑和土地》表达了农民对土地的（ ）之情。",
+              "answer": "热爱",
+              "accept": [
+                "珍爱",
+                "深厚感情"
+              ],
+              "explain": "土地是农民的命根子，诗里满是珍惜和喜悦。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u6-k3",
+          "name": "说明文语言与观点",
+          "questions": [
+            {
+              "id": "ch6a-u6-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《只有一个地球》中“我们这个地球太可爱了”的“可爱”指的是（ ）。",
+              "answer": "地球美丽壮观",
+              "accept": [
+                "美丽壮观",
+                "美丽",
+                "景色美"
+              ],
+              "explain": "“可爱”写地球外表美丽，“破碎”写它容易受到破坏。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u6-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "可再生资源如果被随意破坏，也会变得（ ）。",
+              "answer": "不可再生",
+              "explain": "过度开采和污染会让可再生资源也无法恢复。",
+              "estSec": 45
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u6-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u6-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "《青山不老》中“青山是不会老的”意思是（ ）。",
+              "answer": "老人植树造林的精神不会老",
+              "accept": [
+                "老人的精神不会老",
+                "精神不老",
+                "植树造林的精神"
+              ],
+              "explain": "青山常在，老人留下的精神也永远年轻。",
+              "hint": "“老”在这里说的是树还是人？",
+              "estSec": 95
+            },
+            {
+              "id": "ch6a-u6-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《只有一个地球》的写作目的是（ ）。",
+              "answer": "呼吁人们保护地球",
+              "accept": [
+                "保护地球",
+                "呼吁保护地球环境",
+                "号召保护地球"
+              ],
+              "explain": "说明地球的可爱和脆弱，最终是为了让大家珍惜它。",
+              "hint": "看文章最后一段作者在向读者提出什么。",
+              "estSec": 85
+            },
+            {
+              "id": "ch6a-u6-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《青山不老》中老人面对的“险恶”环境具体指（ ）。",
+              "answer": "干旱和风沙",
+              "accept": [
+                "风沙",
+                "荒漠",
+                "沙尘暴"
+              ],
+              "explain": "晋西北是风沙肆虐的干旱地区，种活一棵树极难。",
+              "hint": "晋西北的自然条件是什么样的？",
+              "estSec": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u7",
+      "title": "文言文二则·月光曲·京剧趣谈",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u7-k1",
+          "name": "文言实词",
+          "questions": [
+            {
+              "id": "ch6a-u7-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "《伯牙鼓琴》中“善鼓琴”的“善”意思是（ ）。",
+              "answer": "擅长",
+              "accept": [
+                "善于"
+              ],
+              "explain": "“善”在这里是擅长的意思，不是“善良”。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u7-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "《书戴嵩画牛》中“所宝以百数”的“宝”意思是（ ）。",
+              "answer": "珍藏",
+              "accept": [
+                "当作宝贝",
+                "珍爱"
+              ],
+              "explain": "杜处士喜欢书画，珍藏的有上百件。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u7-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“拊掌”的意思是（ ）。",
+              "answer": "拍手",
+              "explain": "牧童看到画错了，拍手大笑。",
+              "estSec": 25
+            },
+            {
+              "id": "ch6a-u7-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“汤汤乎若流水”中“汤汤”形容（ ）。",
+              "answer": "水流大而急",
+              "accept": [
+                "水流大",
+                "水流急",
+                "水势浩大"
+              ],
+              "explain": "汤汤读 shāng shāng，形容水势浩大。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u7-k2",
+          "name": "文言句子",
+          "questions": [
+            {
+              "id": "ch6a-u7-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“巍巍乎若太山”的意思是（ ）。",
+              "answer": "像大山一样高峻",
+              "accept": [
+                "像高山一样巍峨",
+                "像大山一样高大",
+                "高峻"
+              ],
+              "explain": "巍巍是高大的样子，“若”是像。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u7-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "“伯牙破琴绝弦”是因为（ ）。",
+              "answer": "知音已死",
+              "accept": [
+                "钟子期死了",
+                "知音死了",
+                "世上再无知音"
+              ],
+              "explain": "钟子期死后，伯牙认为世上再没有懂他琴声的人。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u7-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "《书戴嵩画牛》出自（ ）（作者）。",
+              "answer": "苏轼",
+              "explain": "这是苏轼写的一则题跋。",
+              "estSec": 30
+            },
+            {
+              "id": "ch6a-u7-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "《伯牙鼓琴》选自（ ）。",
+              "answer": "吕氏春秋",
+              "explain": "这篇文言文出自《吕氏春秋·本味》。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u7-k3",
+          "name": "课文内容",
+          "questions": [
+            {
+              "id": "ch6a-u7-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《月光曲》的作者是（ ）国的（ ）。",
+              "answer": "德国贝多芬",
+              "accept": [
+                "贝多芬",
+                "德贝多芬"
+              ],
+              "explain": "贝多芬是德国作曲家。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u7-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "《京剧趣谈》中“马鞭”代表（ ）。",
+              "answer": "马",
+              "accept": [
+                "骑马",
+                "马匹"
+              ],
+              "explain": "京剧用一根马鞭代表一匹马，这是虚拟的表演方式。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u7-q11",
+              "type": "fill",
+              "level": 1,
+              "stem": "《月光曲》中贝多芬为盲姑娘弹琴，是因为（ ）。",
+              "answer": "被她的懂音乐感动",
+              "accept": [
+                "同情她",
+                "她懂音乐",
+                "被感动"
+              ],
+              "explain": "盲姑娘听出了他弹琴的感情，贝多芬被打动了。",
+              "estSec": 50
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u7-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u7-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "“以为世无足复为鼓琴者”的意思是（ ）。",
+              "answer": "认为世上再没有值得为他弹琴的人",
+              "accept": [
+                "世上再没有值得为他弹琴的人",
+                "再没有知音"
+              ],
+              "explain": "“足”是值得，“复”是再。",
+              "hint": "拆开看：“足”是值得，“复”是再。",
+              "estSec": 95
+            },
+            {
+              "id": "ch6a-u7-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《书戴嵩画牛》中牧童指出画上的牛“掉尾而斗”错了，因为（ ）。",
+              "answer": "牛相斗时尾巴夹在两腿之间",
+              "accept": [
+                "斗牛时尾巴夹在两腿间",
+                "牛打架时尾巴夹起来",
+                "牛斗时尾巴夹着"
+              ],
+              "explain": "牧童说“力在角，尾搐入两股间”，而画上牛却摇着尾巴斗。",
+              "hint": "牧童说牛相斗时力气在角上，那尾巴会怎么样？",
+              "estSec": 100
+            },
+            {
+              "id": "ch6a-u7-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《书戴嵩画牛》告诉我们的道理是（ ）。",
+              "answer": "要仔细观察，向有经验的人请教",
+              "accept": [
+                "实践出真知",
+                "要仔细观察",
+                "不能光凭想象"
+              ],
+              "explain": "绘画名家也会画错，真正的知识来自观察和实践。",
+              "hint": "苏轼在文末说“耕当问奴，织当问婢”。",
+              "estSec": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u8",
+      "title": "少年闰土·好的故事·我的伯父鲁迅先生",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u8-k1",
+          "name": "作者",
+          "questions": [
+            {
+              "id": "ch6a-u8-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "《少年闰土》的作者是（ ）。",
+              "answer": "鲁迅",
+              "accept": [
+                "周树人"
+              ],
+              "explain": "《少年闰土》节选自鲁迅的小说《故乡》。",
+              "estSec": 20
+            },
+            {
+              "id": "ch6a-u8-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "鲁迅原名（ ）。",
+              "answer": "周树人",
+              "explain": "鲁迅是笔名，原名周树人，浙江绍兴人。",
+              "estSec": 20
+            },
+            {
+              "id": "ch6a-u8-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "《好的故事》的作者是（ ）。",
+              "answer": "鲁迅",
+              "accept": [
+                "周树人"
+              ],
+              "explain": "《好的故事》出自鲁迅的散文诗集《野草》。",
+              "estSec": 20
+            },
+            {
+              "id": "ch6a-u8-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "《我的伯父鲁迅先生》的作者是（ ）。",
+              "answer": "周晔",
+              "explain": "周晔是鲁迅的侄女，写的是她眼中的伯父。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u8-k2",
+          "name": "人物描写",
+          "questions": [
+            {
+              "id": "ch6a-u8-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“紫色的圆脸，头戴一顶小毡帽，颈上套一个明晃晃的银项圈”属于（ ）描写。",
+              "answer": "外貌",
+              "explain": "写长相和穿戴，就是外貌描写。",
+              "estSec": 35
+            },
+            {
+              "id": "ch6a-u8-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "闰土给“我”讲的四件事中，“雪地捕鸟”表现了闰土（ ）。",
+              "answer": "聪明能干",
+              "accept": [
+                "见多识广",
+                "能干",
+                "有本领"
+              ],
+              "explain": "捕鸟的方法讲得头头是道，说明他生活经验丰富。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u8-q07",
+              "type": "choice",
+              "level": 1,
+              "stem": "“我”和闰土的关系是：",
+              "options": [
+                "A. 同学",
+                "B. 主仆（少爷和长工的儿子）",
+                "C. 兄弟",
+                "D. 邻居"
+              ],
+              "answer": "B",
+              "explain": "“我”是少爷，闰土是忙月的儿子，身份不同。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u8-k3",
+          "name": "句子理解",
+          "questions": [
+            {
+              "id": "ch6a-u8-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“你想，四周黑洞洞的，还不容易碰壁吗？”中“碰壁”指（ ）。",
+              "answer": "受到迫害",
+              "accept": [
+                "遭到挫折",
+                "受迫害",
+                "被反动派迫害"
+              ],
+              "explain": "“黑洞洞”暗示社会黑暗，“碰壁”暗指受到迫害。",
+              "estSec": 55
+            },
+            {
+              "id": "ch6a-u8-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "《好的故事》中“好的故事”其实是（ ）。",
+              "answer": "一个梦",
+              "accept": [
+                "梦境",
+                "梦中的景象"
+              ],
+              "explain": "全文写的是一场美丽却朦胧的梦。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u8-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "“为自己想得少，为别人想得多”概括了鲁迅的（ ）。",
+              "answer": "品质",
+              "accept": [
+                "品格",
+                "高尚品质",
+                "为人"
+              ],
+              "explain": "这是周晔对伯父一生最深的印象。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u8-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u8-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "“他们都和我一样只看见院子里高墙上的四角的天空”表达了“我”对（ ）的向往。",
+              "answer": "自由生活",
+              "accept": [
+                "自由",
+                "广阔天地",
+                "外面的世界"
+              ],
+              "explain": "闰土知道那么多，而“我”被关在院子里，内心向往自由。",
+              "hint": "闰土在海边，而“我”只能看见高墙上的四角天空。",
+              "estSec": 95
+            },
+            {
+              "id": "ch6a-u8-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "《我的伯父鲁迅先生》用“四周黑洞洞的”来比喻（ ）。",
+              "answer": "社会的黑暗",
+              "accept": [
+                "社会的黑暗",
+                "黑暗的社会",
+                "旧社会的黑暗"
+              ],
+              "explain": "黑暗的环境象征着当时的黑暗社会。",
+              "hint": "“黑洞洞”说的是屋子里的光，还是别的什么？",
+              "estSec": 90
+            },
+            {
+              "id": "ch6a-u8-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "《少年闰土》中闰土讲“看瓜刺猹”时，一个“捏”字写出了他（ ）。",
+              "answer": "动作熟练",
+              "accept": [
+                "动作敏捷",
+                "熟练",
+                "敏捷"
+              ],
+              "explain": "“捏”这个动词用得准，说明他常干这事，动作又轻又稳。",
+              "hint": "为什么不是“拿”，而是“捏”？",
+              "estSec": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6a-u9",
+      "title": "语文综合运用",
+      "knowledgePoints": [
+        {
+          "id": "ch6a-u9-k1",
+          "name": "修改病句",
+          "questions": [
+            {
+              "id": "ch6a-u9-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“通过这次活动，使我明白了团结的重要。”这句话的毛病是（ ）。",
+              "answer": "缺少主语",
+              "accept": [
+                "没主语",
+                "缺主语"
+              ],
+              "explain": "“通过”和“使”同时用，主语被吃掉了，删掉任意一个即可。",
+              "estSec": 50
+            },
+            {
+              "id": "ch6a-u9-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“他的写作水平明显改进了。”应把“改进”改为（ ）。",
+              "answer": "提高",
+              "explain": "水平和“提高”搭配，改进一般搭配“方法、技术”。",
+              "estSec": 40
+            },
+            {
+              "id": "ch6a-u9-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“他那和蔼可亲的笑容，慈祥的目光，时时出现在我眼前。”这句话的毛病是（ ）。",
+              "answer": "搭配不当",
+              "accept": [
+                "词语搭配不当"
+              ],
+              "explain": "“笑容”能出现在眼前，“目光”不宜和它并列搭配。",
+              "estSec": 55
+            },
+            {
+              "id": "ch6a-u9-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“我们要养成认真读书的好习惯。”这句话有没有语病？请填“有”或“没有”。",
+              "answer": "没有",
+              "explain": "这是正确的句子，不要看到“养成”就以为病句。",
+              "estSec": 35
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u9-k2",
+          "name": "句式转换",
+          "questions": [
+            {
+              "id": "ch6a-u9-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“他把作业做完了。”改成“被”字句是（ ）。",
+              "answer": "作业被他做完了",
+              "accept": [
+                "作业被他做完"
+              ],
+              "explain": "把字句改被字句，宾语提前当主语。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u9-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "“难道这不是真理吗？”改成陈述句是（ ）。",
+              "answer": "这是真理",
+              "accept": [
+                "这就是真理",
+                "这确实是真理"
+              ],
+              "explain": "反问句改陈述句：去掉反问词和问号，意思不变。",
+              "estSec": 45
+            },
+            {
+              "id": "ch6a-u9-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "“你今天去吗”这句话句末应加（ ）。",
+              "answer": "问号",
+              "accept": [
+                "？",
+                "?"
+              ],
+              "explain": "这是疑问句，句末用问号。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u9-k3",
+          "name": "成语与谚语",
+          "questions": [
+            {
+              "id": "ch6a-u9-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“守株待兔”比喻（ ）。",
+              "answer": "不劳而获",
+              "accept": [
+                "死守经验",
+                "不知变通",
+                "妄想不劳而获"
+              ],
+              "explain": "守着树桩等兔子撞上来，比喻不肯努力，妄想侥幸。",
+              "estSec": 40
+            },
+            {
+              "id": "ch6a-u9-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“画蛇添足”比喻（ ）。",
+              "answer": "多此一举",
+              "accept": [
+                "做多余的事"
+              ],
+              "explain": "蛇本来没有脚，画上脚反而弄坏了。",
+              "estSec": 40
+            },
+            {
+              "id": "ch6a-u9-q10",
+              "type": "fill",
+              "level": 1,
+              "stem": "“亡羊补牢”告诉我们（ ）。",
+              "answer": "出了问题要及时补救",
+              "accept": [
+                "及时补救",
+                "知错就改",
+                "及时改正"
+              ],
+              "explain": "羊丢了赶紧修补羊圈，还不算晚。",
+              "estSec": 40
+            }
+          ]
+        },
+        {
+          "id": "ch6a-u9-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "ch6a-u9-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "修改病句常用的方法有增、删、调和（ ）。",
+              "answer": "换",
+              "accept": [
+                "更换",
+                "替换"
+              ],
+              "explain": "增补残缺、删去多余、调整语序、更换用错的词。",
+              "hint": "四个字：增、删、调，还有一个和“替换”有关。",
+              "estSec": 70
+            },
+            {
+              "id": "ch6a-u9-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "“我们必须认真克服并善于发现工作中的缺点。”这句话的毛病是（ ）。",
+              "answer": "语序不当",
+              "accept": [
+                "顺序颠倒",
+                "前后颠倒"
+              ],
+              "explain": "要先“发现”才能“克服”，两个词位置颠倒了。",
+              "hint": "先把两个动作按先后排一排。",
+              "estSec": 80
+            },
+            {
+              "id": "ch6a-u9-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "写一段话要围绕一个（ ）来写。",
+              "answer": "中心",
+              "accept": [
+                "中心意思",
+                "中心句",
+                "中心思想"
+              ],
+              "explain": "先定中心，再选材，写出来的话才不会散。",
+              "hint": "一段话最怕东一句西一句，缺的是什么？",
+              "estSec": 60
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+  <script>
+window.DATA = window.DATA || {};
+window.DATA.english = {
+  "subject": "english",
+  "subjectName": "英语",
+  "textbook": "译林版",
+  "grade": "六年级",
+  "term": "上册",
+  "note": "按译林版六年级上册编排，8 个单元 + 1 个语法综合，共 108 题。答案已做大小写和空格容错，同义说法放在 accept 里。",
+  "units": [
+    {
+      "id": "en6a-u1",
+      "title": "Unit 1 The king's new clothes",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u1-k1",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u1-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“国王”的英文是（ ）。",
+              "answer": "king",
+              "explain": "king 国王，king's 是它的所有格形式。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u1-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“衣服”的英文是（ ）。",
+              "answer": "clothes",
+              "explain": "clothes 是复数名词，本身就用复数形式。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u1-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“聪明的”的英文是（ ）。",
+              "answer": "clever",
+              "explain": "clever 聪明的，反义词是 foolish。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u1-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“愚蠢的”的英文是（ ）。",
+              "answer": "foolish",
+              "explain": "foolish 愚蠢的，就是故事里国王的样子。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u1-k2",
+          "name": "一般过去时",
+          "questions": [
+            {
+              "id": "en6a-u1-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 walk 的过去式（ ）。",
+              "answer": "walked",
+              "explain": "规则动词直接加 ed。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u1-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 go 的过去式（ ）。",
+              "answer": "went",
+              "explain": "go 是不规则动词，过去式是 went。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u1-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 is 的过去式（ ）。",
+              "answer": "was",
+              "explain": "am、is 的过去式都是 was。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u1-k3",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u1-q08",
+              "type": "choice",
+              "level": 1,
+              "stem": "The king ___ his new clothes.",
+              "options": [
+                "A. wears",
+                "B. wore",
+                "C. wear",
+                "D. wearing"
+              ],
+              "answer": "B",
+              "explain": "故事发生在过去，用过去式 wore。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u1-q09",
+              "type": "choice",
+              "level": 1,
+              "stem": "The boy ___ at the king.",
+              "options": [
+                "A. laugh",
+                "B. laughs",
+                "C. laughed",
+                "D. laughing"
+              ],
+              "answer": "C",
+              "explain": "整篇是过去时，laugh 要变 laughed。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "en6a-u1-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u1-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 see 的过去式（ ）。",
+              "answer": "saw",
+              "explain": "see - saw - seen，是不规则动词。",
+              "hint": "它和“看起来”的过去式长得很像。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u1-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "“指向”的英文短语是（ ）。",
+              "answer": "point at",
+              "explain": "point at 指向，point to 也是指向，但方向感不同。",
+              "hint": "point 后面接的介词是 at。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u1-a03",
+              "type": "choice",
+              "level": 2,
+              "stem": "Two men said they could make clothes that only ___ people could see.",
+              "options": [
+                "A. clever",
+                "B. foolish",
+                "C. kind",
+                "D. tall"
+              ],
+              "answer": "A",
+              "explain": "骗子说只有聪明人才看得见新衣，愚蠢的人看不见。",
+              "hint": "想一想骗子是怎么骗国王的。",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u2",
+      "title": "Unit 2 What a day!",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u2-k1",
+          "name": "天气词汇",
+          "questions": [
+            {
+              "id": "en6a-u2-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“晴朗的”的英文是（ ）。",
+              "answer": "sunny",
+              "explain": "sun + ny，由 sun 变来的形容词。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u2-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“下雨的”的英文是（ ）。",
+              "answer": "rainy",
+              "explain": "rain + y = rainy。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u2-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“多云的”的英文是（ ）。",
+              "answer": "cloudy",
+              "explain": "cloud + y = cloudy。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u2-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“刮风的”的英文是（ ）。",
+              "answer": "windy",
+              "explain": "wind + y = windy。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u2-k2",
+          "name": "不规则过去式",
+          "questions": [
+            {
+              "id": "en6a-u2-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 eat 的过去式（ ）。",
+              "answer": "ate",
+              "explain": "eat - ate - eaten。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u2-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 drink 的过去式（ ）。",
+              "answer": "drank",
+              "explain": "drink - drank - drunk。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u2-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 have 的过去式（ ）。",
+              "answer": "had",
+              "explain": "have、has 的过去式都是 had。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u2-k3",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u2-q08",
+              "type": "choice",
+              "level": 1,
+              "stem": "It ___ sunny yesterday.",
+              "options": [
+                "A. is",
+                "B. was",
+                "C. were",
+                "D. be"
+              ],
+              "answer": "B",
+              "explain": "yesterday 是过去时间，It 后用 was。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u2-q09",
+              "type": "choice",
+              "level": 1,
+              "stem": "We ___ a good time last Sunday.",
+              "options": [
+                "A. have",
+                "B. has",
+                "C. had",
+                "D. having"
+              ],
+              "answer": "C",
+              "explain": "have a good time 玩得开心，过去式是 had。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "en6a-u2-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u2-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 fly 的过去式（ ）。",
+              "answer": "flew",
+              "explain": "fly - flew - flown。",
+              "hint": "它和“飞”有关，过去式不是加 ed。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u2-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 take 的过去式（ ）。",
+              "answer": "took",
+              "explain": "take - took - taken。",
+              "hint": "它和“拿”有关，过去式是 oo 开头。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u2-a03",
+              "type": "choice",
+              "level": 2,
+              "stem": "___ it rainy yesterday?",
+              "options": [
+                "A. Was",
+                "B. Were",
+                "C. Is",
+                "D. Are"
+              ],
+              "answer": "A",
+              "explain": "主语 it 用 was 提问，放在句首变成 Was it...？",
+              "hint": "先看主语是 it 还是 they。",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u3",
+      "title": "Unit 3 Holiday fun",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u3-k1",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u3-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“假期”的英文是（ ）。",
+              "answer": "holiday",
+              "explain": "holiday 假期，on holiday 在度假。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u3-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“有趣的”的英文是（ ）。",
+              "answer": "interesting",
+              "accept": [
+                "fun"
+              ],
+              "explain": "interesting 形容事物有趣，fun 也可以。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u3-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“长城”的英文是（ ）。",
+              "answer": "the Great Wall",
+              "accept": [
+                "greatwall",
+                "thegreatwall"
+              ],
+              "explain": "专有名词前面要加 the。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u3-k2",
+          "name": "过去式",
+          "questions": [
+            {
+              "id": "en6a-u3-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 buy 的过去式（ ）。",
+              "answer": "bought",
+              "explain": "buy - bought - bought。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u3-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 visit 的过去式（ ）。",
+              "answer": "visited",
+              "explain": "规则动词直接加 ed。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u3-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 swim 的过去式（ ）。",
+              "answer": "swam",
+              "explain": "swim - swam - swum。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u3-k3",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u3-q07",
+              "type": "choice",
+              "level": 1,
+              "stem": "I ___ to Beijing last summer.",
+              "options": [
+                "A. go",
+                "B. went",
+                "C. goes",
+                "D. going"
+              ],
+              "answer": "B",
+              "explain": "last summer 是过去时间，用 went。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u3-q08",
+              "type": "choice",
+              "level": 1,
+              "stem": "___ you go to the park yesterday?",
+              "options": [
+                "A. Do",
+                "B. Did",
+                "C. Does",
+                "D. Are"
+              ],
+              "answer": "B",
+              "explain": "过去时的疑问句用 Did 开头，后面动词用原形。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u3-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“照片”的英文是（ ）。",
+              "answer": "photo",
+              "accept": [
+                "photos",
+                "picture"
+              ],
+              "explain": "take photos 拍照。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u3-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u3-a01",
+              "type": "choice",
+              "level": 2,
+              "stem": "What ___ you do last weekend?",
+              "options": [
+                "A. do",
+                "B. did",
+                "C. does",
+                "D. are"
+              ],
+              "answer": "B",
+              "explain": "特殊疑问句里也要用 did，后面动词用原形。",
+              "hint": "看到 last weekend 就知道是过去时。",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u3-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 study 的过去式（ ）。",
+              "answer": "studied",
+              "explain": "辅音字母 + y 结尾，变 y 为 i 再加 ed。",
+              "hint": "y 结尾的动词，要先看看 y 前面是什么字母。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u3-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 stop 的过去式（ ）。",
+              "answer": "stopped",
+              "explain": "重读闭音节结尾，双写最后一个辅音字母再加 ed。",
+              "hint": "它是“辅音 + 元音 + 辅音”结尾，要双写。",
+              "estSec": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u4",
+      "title": "Unit 4 Then and now",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u4-k1",
+          "name": "时间词",
+          "questions": [
+            {
+              "id": "en6a-u4-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“以前”的英文是（ ）。",
+              "answer": "then",
+              "explain": "then and now 就是“过去和现在”。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u4-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“现在”的英文是（ ）。",
+              "answer": "now",
+              "explain": "now 现在，和 then 相对。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u4-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“过去”的英文短语是（ ）。",
+              "answer": "in the past",
+              "explain": "in the past 在过去，常和过去时连用。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u4-k2",
+          "name": "there be 的过去式",
+          "questions": [
+            {
+              "id": "en6a-u4-q04",
+              "type": "choice",
+              "level": 1,
+              "stem": "There ___ a small house here ten years ago.",
+              "options": [
+                "A. is",
+                "B. was",
+                "C. were",
+                "D. are"
+              ],
+              "answer": "B",
+              "explain": "ten years ago 是过去，a small house 是单数，用 was。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u4-q05",
+              "type": "choice",
+              "level": 1,
+              "stem": "Now there ___ many tall buildings.",
+              "options": [
+                "A. is",
+                "B. was",
+                "C. are",
+                "D. were"
+              ],
+              "answer": "C",
+              "explain": "Now 用现在时，many buildings 是复数，用 are。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u4-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 are 的过去式（ ）。",
+              "answer": "were",
+              "explain": "are 的过去式是 were。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u4-k3",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u4-q07",
+              "type": "choice",
+              "level": 1,
+              "stem": "Ten years ago, there ___ any computers in my school.",
+              "options": [
+                "A. were",
+                "B. was",
+                "C. weren't",
+                "D. isn't"
+              ],
+              "answer": "C",
+              "explain": "any 提示否定句，computers 是复数，用 weren't。",
+              "estSec": 35
+            },
+            {
+              "id": "en6a-u4-q08",
+              "type": "choice",
+              "level": 1,
+              "stem": "My father ___ to work by bike in the past.",
+              "options": [
+                "A. go",
+                "B. goes",
+                "C. went",
+                "D. going"
+              ],
+              "answer": "C",
+              "explain": "in the past 是过去时间，用 went。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u4-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“电话”的英文是（ ）。",
+              "answer": "telephone",
+              "accept": [
+                "phone"
+              ],
+              "explain": "telephone 电话，口语里常说 phone。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u4-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u4-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 can 的过去式（ ）。",
+              "answer": "could",
+              "explain": "can - could，表示过去能够。",
+              "hint": "它是情态动词，过去式以 c 开头。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u4-a02",
+              "type": "choice",
+              "level": 2,
+              "stem": "There ___ a big park near my home now.",
+              "options": [
+                "A. was",
+                "B. were",
+                "C. is",
+                "D. are"
+              ],
+              "answer": "C",
+              "explain": "now 用现在时，a big park 单数，用 is。",
+              "hint": "先看时间是现在还是过去，再看单复数。",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u4-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "“变化”的英文是（ ）。",
+              "answer": "change",
+              "explain": "change 变化，也可作动词“改变”。",
+              "hint": "它既能当名词也能当动词。",
+              "estSec": 55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u5",
+      "title": "Unit 5 Signs",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u5-k1",
+          "name": "标志词汇",
+          "questions": [
+            {
+              "id": "en6a-u5-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“标志”的英文是（ ）。",
+              "answer": "sign",
+              "explain": "sign 标志，也可指“签名”。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u5-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“危险的”的英文是（ ）。",
+              "answer": "dangerous",
+              "explain": "danger + ous = dangerous。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u5-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“禁止吸烟”的英文标志是（ ）。",
+              "answer": "No smoking",
+              "explain": "No + 动名词，表示禁止做某事。",
+              "estSec": 25
+            },
+            {
+              "id": "en6a-u5-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“禁止停车”的英文标志是（ ）。",
+              "answer": "No parking",
+              "explain": "park 是停车，parking 是它的动名词。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u5-k2",
+          "name": "情态动词",
+          "questions": [
+            {
+              "id": "en6a-u5-q05",
+              "type": "choice",
+              "level": 1,
+              "stem": "You must ___ the signs.",
+              "options": [
+                "A. obey",
+                "B. obeys",
+                "C. obeying",
+                "D. obeyed"
+              ],
+              "answer": "A",
+              "explain": "情态动词 must 后面跟动词原形。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u5-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "Look! The sign says we ___ park here.",
+              "options": [
+                "A. can",
+                "B. must",
+                "C. mustn't",
+                "D. should"
+              ],
+              "answer": "C",
+              "explain": "标志写着禁止停车，用 mustn't 表示“不准”。",
+              "estSec": 35
+            },
+            {
+              "id": "en6a-u5-q07",
+              "type": "choice",
+              "level": 1,
+              "stem": "The sign ___ “No parking”.",
+              "options": [
+                "A. say",
+                "B. says",
+                "C. saying",
+                "D. said"
+              ],
+              "answer": "B",
+              "explain": "The sign 是第三人称单数，动词加 s。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "en6a-u5-k3",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u5-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“停车”的英文是（ ）。",
+              "answer": "park",
+              "explain": "park 作动词是停车，作名词是公园。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u5-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“小心的”的英文是（ ）。",
+              "answer": "careful",
+              "explain": "be careful 小心。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u5-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u5-a01",
+              "type": "choice",
+              "level": 2,
+              "stem": "You ___ smoke here. It's bad for your health.",
+              "options": [
+                "A. should",
+                "B. shouldn't",
+                "C. can",
+                "D. must"
+              ],
+              "answer": "B",
+              "explain": "对身体不好，所以“不应该”抽，用 shouldn't。",
+              "hint": "“吸烟有害健康”，所以是应该还是不应该？",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u5-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "“安全的”的英文是（ ）。",
+              "answer": "safe",
+              "accept": [
+                "safety"
+              ],
+              "explain": "safe 是形容词，safety 是名词“安全”。",
+              "hint": "它是形容词，名词形式是 safety。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u5-a03",
+              "type": "choice",
+              "level": 2,
+              "stem": "情态动词 should 后面跟动词的什么形式？",
+              "options": [
+                "A. 原形",
+                "B. ing 形式",
+                "C. 过去式",
+                "D. 第三人称单数"
+              ],
+              "answer": "A",
+              "explain": "should、must、can 后面都跟动词原形。",
+              "hint": "回忆一下 must obey 为什么不用 obeys。",
+              "estSec": 65
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u6",
+      "title": "Unit 6 Keep our city clean",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u6-k1",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u6-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“垃圾”的英文是（ ）。",
+              "answer": "rubbish",
+              "explain": "rubbish 垃圾，是不可数名词。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u6-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“干净的”的英文是（ ）。",
+              "answer": "clean",
+              "explain": "clean 干净的，也可作动词“打扫”。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u6-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“脏的”的英文是（ ）。",
+              "answer": "dirty",
+              "explain": "dirty 脏的，是 clean 的反义词。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u6-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“垃圾桶”的英文是（ ）。",
+              "answer": "bin",
+              "accept": [
+                "rubbish bin",
+                "dustbin"
+              ],
+              "explain": "rubbish bin 就是垃圾桶。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u6-k2",
+          "name": "should 句型",
+          "questions": [
+            {
+              "id": "en6a-u6-q05",
+              "type": "choice",
+              "level": 1,
+              "stem": "We should ___ rubbish in the bin.",
+              "options": [
+                "A. put",
+                "B. puts",
+                "C. putting",
+                "D. putted"
+              ],
+              "answer": "A",
+              "explain": "should 后面用动词原形。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u6-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "Don't ___ in public.",
+              "options": [
+                "A. smoking",
+                "B. smokes",
+                "C. smoke",
+                "D. smoked"
+              ],
+              "answer": "C",
+              "explain": "Don't 后面用动词原形。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "en6a-u6-k3",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u6-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "“烟”的英文是（ ）。",
+              "answer": "smoke",
+              "explain": "smoke 作名词是烟，作动词是抽烟。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u6-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“城市”的英文是（ ）。",
+              "answer": "city",
+              "explain": "city 城市，复数是 cities。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u6-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 keep 的过去式（ ）。",
+              "answer": "kept",
+              "explain": "keep - kept - kept。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u6-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u6-a01",
+              "type": "choice",
+              "level": 2,
+              "stem": "We ___ throw rubbish on the ground.",
+              "options": [
+                "A. should",
+                "B. shouldn't",
+                "C. can",
+                "D. must"
+              ],
+              "answer": "B",
+              "explain": "往地上扔垃圾是不应该做的，用 shouldn't。",
+              "hint": "乱扔垃圾是好事还是坏事？",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u6-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "“保护环境”的英文是（ ）。",
+              "answer": "protect the environment",
+              "explain": "protect 保护，environment 环境，前面加 the。",
+              "hint": "动词用 protect，名词环境是 environment。",
+              "estSec": 65
+            },
+            {
+              "id": "en6a-u6-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "“改善”的英文是（ ）。",
+              "answer": "improve",
+              "explain": "improve 改善、提高，可搭配 environment。",
+              "hint": "它以 im 开头，意思是“使变好”。",
+              "estSec": 55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u7",
+      "title": "Unit 7 Protect the Earth",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u7-k1",
+          "name": "核心词汇",
+          "questions": [
+            {
+              "id": "en6a-u7-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“保护”的英文是（ ）。",
+              "answer": "protect",
+              "explain": "protect 保护，protect the Earth 保护地球。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u7-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“节约”的英文是（ ）。",
+              "answer": "save",
+              "explain": "save 节约，也有“拯救”的意思。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u7-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“水”的英文是（ ）。",
+              "answer": "water",
+              "explain": "water 水，是不可数名词。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u7-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“能源”的英文是（ ）。",
+              "answer": "energy",
+              "explain": "energy 能源，也可指“精力”。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u7-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“塑料”的英文是（ ）。",
+              "answer": "plastic",
+              "explain": "plastic 塑料，plastic bags 塑料袋。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u7-k2",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u7-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "We should ___ water.",
+              "options": [
+                "A. save",
+                "B. saves",
+                "C. saving",
+                "D. saved"
+              ],
+              "answer": "A",
+              "explain": "should 后面跟动词原形。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u7-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "“地球”的英文是（ ）。",
+              "answer": "earth",
+              "accept": [
+                "the earth"
+              ],
+              "explain": "Earth 指地球时首字母大写，前面常加 the。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u7-k3",
+          "name": "核心短语",
+          "questions": [
+            {
+              "id": "en6a-u7-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "“重复使用”的英文是（ ）。",
+              "answer": "reuse",
+              "explain": "re- 表示“再”，reuse 就是再次使用。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u7-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“砍伐”的英文短语是（ ）。",
+              "answer": "cut down",
+              "explain": "cut down trees 砍树。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u7-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u7-a01",
+              "type": "choice",
+              "level": 2,
+              "stem": "We should use ___ bags to protect the Earth.",
+              "options": [
+                "A. plastic",
+                "B. paper",
+                "C. plastics",
+                "D. plastic's"
+              ],
+              "answer": "B",
+              "explain": "纸袋可以降解，比塑料袋环保。",
+              "hint": "哪一种袋子对环境的危害更小？",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u7-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "“减少”的英文是（ ）。",
+              "answer": "reduce",
+              "explain": "reduce 减少，环保三原则是 reduce、reuse、recycle。",
+              "hint": "环保三原则：reduce、reuse、recycle。",
+              "estSec": 55
+            },
+            {
+              "id": "en6a-u7-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "“回收利用”的英文是（ ）。",
+              "answer": "recycle",
+              "explain": "recycle 回收利用，也是环保三原则之一。",
+              "hint": "它和 reuse 一样以 re- 开头。",
+              "estSec": 55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u8",
+      "title": "Unit 8 Chinese New Year",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u8-k1",
+          "name": "节日词汇",
+          "questions": [
+            {
+              "id": "en6a-u8-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "“春节”的英文是（ ）。",
+              "answer": "Chinese New Year",
+              "accept": [
+                "spring festival",
+                "the spring festival"
+              ],
+              "explain": "春节有两种说法：Chinese New Year 和 Spring Festival。",
+              "estSec": 25
+            },
+            {
+              "id": "en6a-u8-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "“饺子”的英文是（ ）。",
+              "answer": "dumpling",
+              "accept": [
+                "dumplings"
+              ],
+              "explain": "dumplings 是复数，一般用复数形式。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u8-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "“红包”的英文是（ ）。",
+              "answer": "red packet",
+              "accept": [
+                "red packets",
+                "red envelope"
+              ],
+              "explain": "red packet 红包，也可以说 red envelope。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u8-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "“鞭炮”的英文是（ ）。",
+              "answer": "firecracker",
+              "accept": [
+                "firecrackers"
+              ],
+              "explain": "firecracker 鞭炮，set off firecrackers 放鞭炮。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u8-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "“节日”的英文是（ ）。",
+              "answer": "festival",
+              "explain": "festival 节日，Spring Festival 春节。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u8-k2",
+          "name": "句型运用",
+          "questions": [
+            {
+              "id": "en6a-u8-q06",
+              "type": "choice",
+              "level": 1,
+              "stem": "We usually ___ dumplings at Chinese New Year.",
+              "options": [
+                "A. eat",
+                "B. eats",
+                "C. eating",
+                "D. ate"
+              ],
+              "answer": "A",
+              "explain": "usually 表示习惯，We 是复数主语，用原形 eat。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u8-q07",
+              "type": "fill",
+              "level": 1,
+              "stem": "“庆祝”的英文是（ ）。",
+              "answer": "celebrate",
+              "explain": "celebrate the festival 庆祝节日。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u8-k3",
+          "name": "过去式",
+          "questions": [
+            {
+              "id": "en6a-u8-q08",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 give 的过去式（ ）。",
+              "answer": "gave",
+              "explain": "give - gave - given。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u8-q09",
+              "type": "fill",
+              "level": 1,
+              "stem": "“烟花”的英文是（ ）。",
+              "answer": "firework",
+              "accept": [
+                "fireworks"
+              ],
+              "explain": "fireworks 烟花，一般用复数。",
+              "estSec": 20
+            }
+          ]
+        },
+        {
+          "id": "en6a-u8-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u8-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 meet 的过去式（ ）。",
+              "answer": "met",
+              "explain": "meet - met - met。",
+              "hint": "它和“见面”有关，过去式只有三个字母。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u8-a02",
+              "type": "choice",
+              "level": 2,
+              "stem": "Did you ___ red packets last year?",
+              "options": [
+                "A. get",
+                "B. gets",
+                "C. got",
+                "D. getting"
+              ],
+              "answer": "A",
+              "explain": "Did 已经表示过去，后面动词要用原形 get。",
+              "hint": "助动词 Did 后面的动词用什么形式？",
+              "estSec": 70
+            },
+            {
+              "id": "en6a-u8-a03",
+              "type": "fill",
+              "level": 2,
+              "stem": "“团圆”的英文是（ ）。",
+              "answer": "reunion",
+              "explain": "family reunion 家庭团圆。",
+              "hint": "以 re- 开头，意思是“重新聚在一起”。",
+              "estSec": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en6a-u9",
+      "title": "语法综合",
+      "knowledgePoints": [
+        {
+          "id": "en6a-u9-k1",
+          "name": "第三人称单数",
+          "questions": [
+            {
+              "id": "en6a-u9-q01",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 watch 的第三人称单数（ ）。",
+              "answer": "watches",
+              "explain": "以 ch、sh、s、x 结尾的动词加 es。",
+              "estSec": 25
+            },
+            {
+              "id": "en6a-u9-q02",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 go 的第三人称单数（ ）。",
+              "answer": "goes",
+              "explain": "go 后面要加 es，不是 s。",
+              "estSec": 25
+            },
+            {
+              "id": "en6a-u9-q03",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 study 的第三人称单数（ ）。",
+              "answer": "studies",
+              "explain": "辅音字母 + y 结尾，变 y 为 i 再加 es。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u9-k2",
+          "name": "不规则过去式",
+          "questions": [
+            {
+              "id": "en6a-u9-q04",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 run 的过去式（ ）。",
+              "answer": "ran",
+              "explain": "run - ran - run。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u9-q05",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 write 的过去式（ ）。",
+              "answer": "wrote",
+              "explain": "write - wrote - written。",
+              "estSec": 20
+            },
+            {
+              "id": "en6a-u9-q06",
+              "type": "fill",
+              "level": 1,
+              "stem": "写出 read 的过去式（ ）。",
+              "answer": "read",
+              "explain": "read 的过去式拼写不变，但读音变成 /red/。",
+              "estSec": 25
+            }
+          ]
+        },
+        {
+          "id": "en6a-u9-k3",
+          "name": "句型判断",
+          "questions": [
+            {
+              "id": "en6a-u9-q07",
+              "type": "choice",
+              "level": 1,
+              "stem": "She ___ TV every evening.",
+              "options": [
+                "A. watch",
+                "B. watches",
+                "C. watching",
+                "D. watched"
+              ],
+              "answer": "B",
+              "explain": "every evening 是一般现在时，She 是第三人称单数，动词加 es。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u9-q08",
+              "type": "choice",
+              "level": 1,
+              "stem": "They ___ football yesterday.",
+              "options": [
+                "A. play",
+                "B. plays",
+                "C. played",
+                "D. playing"
+              ],
+              "answer": "C",
+              "explain": "yesterday 是过去时间，用过去式 played。",
+              "estSec": 30
+            },
+            {
+              "id": "en6a-u9-q09",
+              "type": "choice",
+              "level": 1,
+              "stem": "There ___ some books on the desk.",
+              "options": [
+                "A. is",
+                "B. are",
+                "C. was",
+                "D. be"
+              ],
+              "answer": "B",
+              "explain": "there be 就近原则，some books 是复数，用 are。",
+              "estSec": 30
+            }
+          ]
+        },
+        {
+          "id": "en6a-u9-k4",
+          "name": "综合提高",
+          "questions": [
+            {
+              "id": "en6a-u9-a01",
+              "type": "fill",
+              "level": 2,
+              "stem": "写出 sing 的过去式（ ）。",
+              "answer": "sang",
+              "explain": "sing - sang - sung。",
+              "hint": "它和“唱歌”有关，过去式以 a 开头。",
+              "estSec": 60
+            },
+            {
+              "id": "en6a-u9-a02",
+              "type": "fill",
+              "level": 2,
+              "stem": "be 动词的现在时三种形式是 am、is 和（ ）。",
+              "answer": "are",
+              "explain": "I 用 am，第三人称单数用 is，复数和 you 用 are。",
+              "hint": "复数主语和 you 用哪一个？",
+              "estSec": 55
+            },
+            {
+              "id": "en6a-u9-a03",
+              "type": "choice",
+              "level": 2,
+              "stem": "___ she like apples?",
+              "options": [
+                "A. Do",
+                "B. Does",
+                "C. Is",
+                "D. Are"
+              ],
+              "answer": "B",
+              "explain": "一般现在时疑问句，第三人称单数用 Does 开头，后面动词用原形。",
+              "hint": "she 是第三人称单数，助动词用哪个？",
+              "estSec": 70
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+  <script>
+// 界面层：经典脚本，不 import、不 fetch，双击 index.html 即可运行。
+(function () {
+  'use strict';
+
+  const R = window.Rules;
+  const STORE_KEY = 'pet-study:v2';
+  const SUBJECTS = ['math', 'chinese', 'english'];
+  const LABEL = { math: '数学', chinese: '语文', english: '英语' };
+
+  const app = document.getElementById('app');
+  const toastEl = document.getElementById('toast');
+
+  let state;
+  let data = {};
+  let session = null;
+  let petLine = '';
+  let aiBusy = false;
+
+  // ---------- 存取 ----------
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* 某些浏览器禁用本地存储，本次照常使用，只是不记忆 */
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function rollDay(s) {
+    const today = R.todayKey();
+    if (s.today && s.today.date === today) return s;
+    if (s.today) {
+      s.history = s.history || [];
+      s.history.push({ date: s.today.date, results: s.today.results || {}, settled: s.today.settled });
+      if (s.history.length > 60) s.history = s.history.slice(-60);
+    }
+    s.today = { date: today, results: {}, settled: false };
+    s.pet = R.applyMissedDays(s.pet, today);
+    return s;
+  }
+
+  // ---------- 工具 ----------
+
+  function toast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
+
+  function countQuestions(d) {
+    if (!d || !Array.isArray(d.units)) return 0;
+    return d.units.reduce(function (n, u) {
+      return n + R.unitQuestions(u).length;
+    }, 0);
+  }
+
+  function fmtDate(d) {
+    const x = d || new Date();
+    return x.getMonth() + 1 + '月' + x.getDate() + '日';
+  }
+
+  function bookLine(d) {
+    if (!d) return '';
+    return d.textbook + ' ' + d.grade + d.term;
+  }
+
+  function planFor(key) {
+    const d = data[key];
+    if (!d || countQuestions(d) === 0) return null;
+    return R.buildDailyQuota(d.units, state.today.date + '-' + key, dayIndex());
+  }
+
+  function planLabel(plan) {
+    if (!plan) return '';
+    const n = plan.basic.length + plan.advanced.length;
+    const minutes = Math.max(1, Math.round(plan.estimatedSec / 60));
+    return '今天 ' + n + ' 题 · 约 ' + minutes + ' 分钟';
+  }
+
+  function dayIndex() {
+    return Math.floor(Date.now() / 86400000);
+  }
+
+  // ---------- 狗狗 ----------
+
+  function dogSvg(pet) {
+    const sick = pet.status === 'sick';
+    const mood = pet.mood;
+    const body = sick ? '#ccd2c6' : '#f2c48d';
+    const ear = sick ? '#b6bdaf' : '#e0a86a';
+    const snout = sick ? '#eef0ea' : '#fdf1e0';
+    const earTilt = mood < 35 ? 18 : mood >= 60 ? -6 : 6;
+
+    let eyes;
+    if (sick) {
+      eyes =
+        '<path d="M74 78 q9 8 18 0" stroke="#5b5348" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M108 78 q9 8 18 0" stroke="#5b5348" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    } else if (mood < 35) {
+      eyes =
+        '<path d="M74 82 q9 -7 18 0" stroke="#5b5348" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M108 82 q9 -7 18 0" stroke="#5b5348" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes = '<circle cx="83" cy="77" r="5.5" fill="#5b5348"/><circle cx="117" cy="77" r="5.5" fill="#5b5348"/>';
+    }
+
+    let mouth;
+    if (mood >= 60 && !sick) {
+      mouth = '<path d="M88 101 q12 10 24 0" stroke="#5b5348" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if (mood >= 35 || sick) {
+      mouth = '<path d="M90 102 h20" stroke="#5b5348" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else {
+      mouth = '<path d="M88 106 q12 -9 24 0" stroke="#5b5348" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+
+    const sickMark = sick
+      ? '<circle cx="150" cy="52" r="7" fill="#9fc0bb"/><path d="M150 49 v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+      : '';
+
+    return (
+      '<svg viewBox="0 0 200 180" role="img" aria-label="小狗状态">' +
+      '<ellipse cx="100" cy="152" rx="56" ry="22" fill="' + body + '"/>' +
+      '<ellipse cx="100" cy="80" rx="44" ry="42" fill="' + body + '"/>' +
+      '<ellipse cx="58" cy="62" rx="13" ry="20" fill="' + ear + '" transform="rotate(' + (-earTilt - 12) + ' 58 62)"/>' +
+      '<ellipse cx="142" cy="62" rx="13" ry="20" fill="' + ear + '" transform="rotate(' + (earTilt + 12) + ' 142 62)"/>' +
+      '<ellipse cx="100" cy="103" rx="21" ry="14" fill="' + snout + '"/>' +
+      '<ellipse cx="100" cy="95" rx="6.5" ry="5" fill="#5b5348"/>' +
+      mouth + eyes +
+      '<circle cx="72" cy="94" r="4" fill="#f6b6b6" opacity="0.55"/>' +
+      '<circle cx="128" cy="94" r="4" fill="#f6b6b6" opacity="0.55"/>' +
+      sickMark +
+      '</svg>'
+    );
+  }
+
+  // ---------- 首页 ----------
+
+  function renderHome() {
+    const pet = state.pet;
+    const today = state.today;
+    const settledText = today.settled
+      ? { full: '满份口粮', half: '半份口粮', none: '没有口粮' }[today.tier || 'none']
+      : '';
+
+    let tasks = '';
+    SUBJECTS.forEach(function (key) {
+      const d = data[key];
+      const total = countQuestions(d);
+      const res = today.results[key];
+      const stateText = res ? { full: '已完成', half: '完成基础', none: '未达标' }[res.tier] : '还没做';
+      const tagClass = res ? res.tier : '';
+      const disabled = total === 0 || today.settled;
+      const btnText = total === 0 ? '题库待导入' : today.settled ? '今天已结算' : res ? '重做' : '开始';
+      const plan = planFor(key);
+      tasks +=
+        '<div class="task">' +
+        '<div><div class="name">' + LABEL[key] + '</div>' +
+        '<div class="meta">' + (d ? bookLine(d) + ' · ' + (plan ? planLabel(plan) : '题库待导入') : '未找到题库') + '</div></div>' +
+        '<div class="spacer"></div>' +
+        '<span class="tag ' + tagClass + '">' + stateText + '</span>' +
+        '<button class="small" data-start="' + key + '"' + (disabled ? ' disabled' : '') + '>' + btnText + '</button>' +
+        '</div>';
+    });
+
+    const doneCount = SUBJECTS.filter(function (k) {
+      return today.results[k];
+    }).length;
+    const available = SUBJECTS.filter(function (k) {
+      return countQuestions(data[k]) > 0;
+    }).length;
+
+    let totalSec = 0;
+    SUBJECTS.forEach(function (k) {
+      const p = planFor(k);
+      if (p) totalSec += p.estimatedSec;
+    });
+    const totalMin = Math.round(totalSec / 60);
+
+    const pct = function (v) {
+      return Math.max(0, Math.min(100, v));
+    };
+    const expInLevel = pet.exp % 100;
+
+    let extra = '';
+    if (today.settled) {
+      extra +=
+        '<section class="card"><div class="section-title">今天已结算</div>' +
+        '<p style="margin:0">' + settledText + '，累计经验 ' + pet.exp + '。明天再来吧。</p></section>';
+    }
+    if (pet.missedStreak > 0) {
+      extra +=
+        '<section class="card"><div class="section-title">欠着的作业</div>' +
+        '<p style="margin:0">豆豆已经 ' + pet.missedStreak + ' 天没吃到口粮了，补做一科就能缓过来一点。</p></section>';
+    }
+
+    app.innerHTML =
+      '<div class="wrap">' +
+      '<header class="topbar"><h1>豆豆学习小屋</h1><span class="date">' + fmtDate() + '</span></header>' +
+      '<section class="card pet-card">' +
+      '<div class="dog">' + dogSvg(pet) + '</div>' +
+      '<div style="flex:1">' +
+      '<p class="pet-name">' + pet.name +
+      (pet.status === 'sick' ? '<span class="badge-sick">有点不舒服</span>' : '') + '</p>' +
+      '<div class="stat-row"><span class="label">饱食度</span><span class="bar satiety"><i style="width:' + pct(pet.satiety) + '%"></i></span><span class="num">' + pet.satiety + '</span></div>' +
+      '<div class="stat-row"><span class="label">心情</span><span class="bar mood"><i style="width:' + pct(pet.mood) + '%"></i></span><span class="num">' + pet.mood + '</span></div>' +
+      '<div class="stat-row"><span class="label">等级</span><span class="bar level"><i style="width:' + pct(expInLevel) + '%"></i></span><span class="num">Lv.' + pet.level + '</span></div>' +
+      '<p class="pet-line">' + (petLine || '　') + '</p>' +
+      '</div></section>' +
+      '<section class="card"><div class="section-title">今天的作业 · 已完成 ' + doneCount + '/' + available +
+      (totalMin > 0 ? ' · 三科共约 ' + totalMin + ' 分钟' : '') + '</div>' + tasks + '</section>' +
+      extra +
+      '<div class="footer-actions"><span class="spacer"></span>' +
+      '<button class="ghost small" id="reset">重新开始</button></div>' +
+      '</div>';
+
+    const btns = app.querySelectorAll('[data-start]');
+    for (let i = 0; i < btns.length; i += 1) {
+      btns[i].addEventListener('click', function () {
+        startSubject(this.getAttribute('data-start'));
+      });
+    }
+    const reset = document.getElementById('reset');
+    if (reset) {
+      reset.addEventListener('click', function () {
+        if (window.confirm('清空所有进度，从第一天重新养？')) {
+          try {
+            localStorage.removeItem(STORE_KEY);
+          } catch (e) {
+            /* ignore */
+          }
+          location.reload();
+        }
+      });
+    }
+  }
+
+  // ---------- 答题 ----------
+
+  function currentQ() {
+    return session.list[session.idx];
+  }
+
+  function startSubject(key) {
+    const d = data[key];
+    if (!d || countQuestions(d) === 0) return;
+    const quota = R.buildDailyQuota(d.units, state.today.date + '-' + key, dayIndex());
+    if (!quota.basic.length) {
+      toast('这个单元还没有题');
+      return;
+    }
+    session = {
+      key: key,
+      basic: quota.basic,
+      advanced: quota.advanced,
+      unit: quota.unit,
+      responses: {},
+      list: quota.basic,
+      idx: 0,
+      phase: 'basic',
+      offered: false,
+      reveal: null,
+      hintShown: false,
+      startedAt: Date.now(),
+    };
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    const q = currentQ();
+    const phaseName = session.phase === 'basic' ? '基础题' : '提高题';
+    const total = session.list.length;
+    const width = (session.idx / total) * 100;
+
+    let body = '';
+    if (q.type === 'choice') {
+      body = '<div class="options">';
+      (q.options || []).forEach(function (opt, i) {
+        const letter = String.fromCharCode(65 + i);
+        const picked = session.reveal && session.responses[q.id] === letter;
+        let cls = '';
+        if (session.reveal) {
+          if (letter === q.answer) cls = 'right';
+          else if (picked) cls = 'wrong';
+        }
+        body +=
+          '<button class="option ' + cls + '" data-pick="' + letter + '"' +
+          (session.reveal ? ' disabled' : '') + '>' + opt + '</button>';
+      });
+      body += '</div>';
+    } else {
+      const val = session.reveal ? session.responses[q.id] : '';
+      body =
+        '<div class="answer-box">' +
+        '<input id="ans" inputmode="' + (q.type === 'calc' ? 'decimal' : 'text') + '" autocomplete="off" ' +
+        'value="' + (val === undefined ? '' : val) + '" placeholder="在这里写答案"' + (session.reveal ? ' disabled' : '') + '>' +
+        '<button id="submit"' + (session.reveal ? ' disabled' : '') + '>确定</button></div>';
+    }
+
+    let feedback = '';
+    if (session.reveal) {
+      const r = session.reveal;
+      feedback =
+        '<div class="feedback ' + (r.correct ? 'ok' : 'no') + '">' +
+        '<h4>' + (r.correct ? '答对了' : '再想想') + '</h4>' +
+        '<p>正确答案：' + r.canonical + '</p>' +
+        '<p>' + (q.explain || '') + '</p>' +
+        (r.correct
+          ? ''
+          : '<button class="ghost small" id="ask-ai">让 AI 讲一讲</button><div class="ai" id="ai-slot"></div>') +
+        '</div>';
+    }
+
+    const hintBlock = session.hintShown && q.hint ? '<div class="hint">' + q.hint + '</div>' : '';
+    const unitName = session.unit ? session.unit.title : '';
+    const isFirst = session.phase === 'basic' && session.idx === 0;
+    const hintBtn =
+      q.hint && !session.reveal && !session.hintShown
+        ? '<button class="ghost small" id="hint">看一步提示</button>'
+        : '';
+
+    app.innerHTML =
+      '<div class="wrap">' +
+      '<header class="topbar"><h1>' + LABEL[session.key] + ' · ' + phaseName + '</h1>' +
+      '<span class="date">第 ' + (session.idx + 1) + ' / ' + total + ' 题</span></header>' +
+      '<div class="progress"><i style="width:' + width + '%"></i></div>' +
+      '<section class="card">' +
+      (unitName ? '<div class="section-title">' + unitName + '</div>' : '') +
+      '<p class="stem">' + q.stem + '</p>' +
+      hintBtn + hintBlock + body + feedback +
+      '<div class="nav-row">' +
+      '<button class="ghost small" id="back"' + (isFirst ? ' disabled' : '') + '>← 上一题</button>' +
+      '<button class="ghost small" id="to-home">回首页</button>' +
+      '<span class="spacer"></span>' +
+      (session.reveal ? '<button id="next">下一题</button>' : '') +
+      '</div>' +
+      '</section>' +
+      '</div>';
+
+    const opts = app.querySelectorAll('[data-pick]');
+    for (let i = 0; i < opts.length; i += 1) {
+      opts[i].addEventListener('click', function () {
+        submitAnswer(this.getAttribute('data-pick'));
+      });
+    }
+    const submit = document.getElementById('submit');
+    if (submit) {
+      submit.addEventListener('click', function () {
+        submitAnswer(document.getElementById('ans').value);
+      });
+      const input = document.getElementById('ans');
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') submitAnswer(e.target.value);
+      });
+      input.focus();
+    }
+    const hint = document.getElementById('hint');
+    if (hint) {
+      hint.addEventListener('click', function () {
+        session.hintShown = true;
+        renderQuiz();
+      });
+    }
+    const next = document.getElementById('next');
+    if (next) next.addEventListener('click', goForward);
+    const back = document.getElementById('back');
+    if (back) {
+      back.addEventListener('click', function () {
+        if (!back.disabled) goBack();
+      });
+    }
+    const toHome = document.getElementById('to-home');
+    if (toHome) toHome.addEventListener('click', leaveSession);
+    const askAi = document.getElementById('ask-ai');
+    if (askAi) {
+      askAi.addEventListener('click', function () {
+        askAI(q);
+      });
+    }
+  }
+
+  function submitAnswer(rawValue) {
+    const q = currentQ();
+    const value = rawValue === undefined || rawValue === null ? '' : String(rawValue).trim();
+    if (!value) {
+      toast('先写个答案吧');
+      return;
+    }
+    session.responses[q.id] = value;
+    session.reveal = R.gradeQuestion(q, value);
+    renderQuiz();
+  }
+
+  // ---------- 前后翻题 ----------
+
+  function navTo(phase, idx) {
+    session.phase = phase;
+    session.list = phase === 'basic' ? session.basic : session.advanced;
+    session.idx = idx;
+    const q = session.list[idx];
+    const answered = session.responses[q.id];
+    session.reveal = answered === undefined ? null : R.gradeQuestion(q, answered);
+    session.hintShown = false;
+    renderQuiz();
+  }
+
+  function goBack() {
+    if (session.idx > 0) {
+      navTo(session.phase, session.idx - 1);
+      return;
+    }
+    if (session.phase === 'advanced' && session.basic.length) {
+      navTo('basic', session.basic.length - 1);
+    }
+  }
+
+  function goForward() {
+    if (session.idx < session.list.length - 1) {
+      navTo(session.phase, session.idx + 1);
+      return;
+    }
+
+    if (session.phase === 'basic') {
+      const stat = R.evaluateSubject({
+        basic: session.basic,
+        advanced: [],
+        responses: session.responses,
+      });
+      if (stat.offerAdvanced && session.advanced.length) {
+        session.phase = 'advanced';
+        session.offered = true;
+        session.list = session.advanced;
+        session.idx = 0;
+        session.reveal = null;
+        session.hintShown = false;
+        toast('基础答得不错，再来 2 道提高题');
+        renderQuiz();
+        return;
+      }
+      finishSubject();
+      return;
+    }
+    finishSubject();
+  }
+
+  function leaveSession() {
+    const answered = Object.keys(session.responses).length;
+    if (answered > 0 && !window.confirm('这一科还没做完，回首页会丢掉刚才的答题记录，确定吗？')) {
+      return;
+    }
+    session = null;
+    renderHome();
+    loadPetLine();
+  }
+
+  function finishSubject() {
+    const key = session.key;
+    const result = R.evaluateSubject({
+      basic: session.basic,
+      advanced: session.offered ? session.advanced : [],
+      responses: session.responses,
+    });
+
+    state.today.results[key] = {
+      tier: result.tier,
+      rate: result.rate,
+      correct: result.correct,
+      answered: result.answered,
+      total: result.total,
+      advancedCorrect: result.advanced.correct,
+      offered: session.offered,
+      unit: session.unit ? session.unit.title : '',
+      minutes: Math.round((Date.now() - session.startedAt) / 60000),
+    };
+
+    if (state.pet.missedStreak > 0 && !state.today.settled) {
+      state.pet = R.repayDebt(state.pet, 1);
+    }
+
+    if (allDone() && !state.today.settled) settleToday();
+    saveState();
+    renderResult(result);
+  }
+
+  function allDone() {
+    return SUBJECTS.filter(function (k) {
+      return countQuestions(data[k]) > 0;
+    }).every(function (k) {
+      return state.today.results[k];
+    });
+  }
+
+  function settleToday() {
+    const tier = R.settleDay(state.today.results);
+    let advancedCorrect = 0;
+    Object.keys(state.today.results).forEach(function (k) {
+      advancedCorrect += state.today.results[k].advancedCorrect || 0;
+    });
+    const applied = R.applySettlement(state.pet, {
+      tier: tier,
+      advancedCorrect: advancedCorrect,
+      date: state.today.date,
+    });
+    state.pet = applied.pet;
+    state.today.settled = true;
+    state.today.tier = tier;
+    saveState();
+  }
+
+  function renderResult(result) {
+    const tierText = { full: '满份口粮', half: '半份口粮', none: '这次没达标' }[result.tier];
+    const rateText = Math.round(result.rate * 100);
+
+    const wrong = session.list
+      .filter(function (q) {
+        return session.responses[q.id] !== undefined;
+      })
+      .map(function (q) {
+        return { q: q, r: R.gradeQuestion(q, session.responses[q.id]) };
+      })
+      .filter(function (x) {
+        return !x.r.correct;
+      });
+
+    let wrongHtml = '<p style="margin:0;color:var(--ink-soft)">一题没错，豆豆很开心。</p>';
+    if (wrong.length) {
+      wrongHtml = '<div class="wrong-list">';
+      wrong.forEach(function (x, i) {
+        wrongHtml +=
+          '<div class="wrong-item">' +
+          '<div class="q">' + x.q.stem + '</div>' +
+          '<div class="a">你写的是 ' + session.responses[x.q.id] + '，正确答案 ' + x.r.canonical + '</div>' +
+          '<button class="ghost small" data-ai="' + i + '">让 AI 讲一讲</button>' +
+          '<div class="ai" id="ai-' + i + '"></div>' +
+          '</div>';
+      });
+      wrongHtml += '</div>';
+    }
+
+    app.innerHTML =
+      '<div class="wrap">' +
+      '<header class="topbar"><h1>' + LABEL[session.key] + ' · 做完了</h1>' +
+      '<span class="date">用时约 ' + state.today.results[session.key].minutes + ' 分钟</span></header>' +
+      '<section class="card"><p class="score">' + rateText + '%<small> 正确率</small></p>' +
+      '<p style="margin:4px 0 0;color:var(--ink-soft)">共 ' + result.answered + ' 题，' + tierText + '</p></section>' +
+      '<section class="card"><div class="section-title">错题</div>' + wrongHtml + '</section>' +
+      '<div class="footer-actions"><span class="spacer"></span><button id="home">回到小屋</button></div>' +
+      '</div>';
+
+    document.getElementById('home').addEventListener('click', function () {
+      session = null;
+      renderHome();
+      loadPetLine();
+    });
+    const aiBtns = app.querySelectorAll('[data-ai]');
+    for (let i = 0; i < aiBtns.length; i += 1) {
+      aiBtns[i].addEventListener('click', function () {
+        const idx = Number(this.getAttribute('data-ai'));
+        askAI(wrong[idx].q, document.getElementById('ai-' + idx));
+      });
+    }
+  }
+
+  // ---------- AI（可选，没有服务端就用本地解析） ----------
+
+  function callAI(path, payload) {
+    if (!window.fetch) return Promise.resolve(null);
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(function (json) {
+        return json && typeof json.text === 'string' && json.text.trim() ? json.text.trim() : null;
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function askAI(q, slotEl) {
+    if (aiBusy) return;
+    const slot = slotEl || document.getElementById('ai-slot');
+    if (!slot) return;
+    const userAnswer = session && session.responses[q.id];
+    aiBusy = true;
+    slot.textContent = 'AI 正在想怎么讲……';
+    callAI('/api/explain', {
+      subject: LABEL[session.key],
+      textbook: (data[session.key] || {}).textbook,
+      grade: (data[session.key] || {}).grade,
+      level: q.level,
+      stem: q.stem,
+      options: q.options || [],
+      answer: String(q.answer),
+      userAnswer: userAnswer === undefined ? '' : String(userAnswer),
+    }).then(function (text) {
+      slot.textContent = text || '先把这句记下来：' + (q.explain || '再看看题目条件。');
+      aiBusy = false;
+    });
+  }
+
+  const LOCAL_LINES = {
+    ok: ['今天也一起加油吧。', '我在这儿等你回来。', '做完作业，我们去跑一圈。'],
+    low: ['肚子有点叫了。', '陪我做几道题好不好。', '今天还没吃到口粮呢。'],
+    sick: ['我不太舒服，补点作业我就会好起来。', '别担心，做几道题我就有精神了。'],
+  };
+
+  function loadPetLine() {
+    const pet = state.pet;
+    const bucket = pet.status === 'sick' ? 'sick' : pet.satiety < 40 ? 'low' : 'ok';
+    const lines = LOCAL_LINES[bucket];
+    petLine = lines[Math.floor(Math.random() * lines.length)];
+    setPetLine();
+
+    callAI('/api/pet-line', {
+      name: pet.name,
+      status: pet.status,
+      satiety: pet.satiety,
+      mood: pet.mood,
+      level: pet.level,
+    }).then(function (text) {
+      if (text) {
+        petLine = text;
+        setPetLine();
+      }
+    });
+  }
+
+  function setPetLine() {
+    const p = document.querySelector('.pet-line');
+    if (p) p.textContent = petLine;
+  }
+
+  // ---------- 启动 ----------
+
+  function boot() {
+    state = loadState() || {
+      version: 2,
+      pet: R.createPet(),
+      today: { date: R.todayKey(), results: {}, settled: false },
+      history: [],
+    };
+    state = rollDay(state);
+    saveState();
+
+    const D = window.DATA || {};
+    data = { math: D.math, chinese: D.chinese, english: D.english };
+
+    renderHome();
+    loadPetLine();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
